@@ -11,7 +11,7 @@ export const StarMoonAnimation = memo(({ width }: StarMoonAnimationProps) => (
         autoPlay
         loop
         resizeMode="contain"
-        source={require('../../../assets/animations/moon_idle.json')}
+        source={require('../../../assets/animations/moon/moon-idle.json')}
         style={{ height: (width * 120) / 135, width }}
     />
 ))

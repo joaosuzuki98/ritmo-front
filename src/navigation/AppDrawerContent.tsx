@@ -15,7 +15,7 @@ import { useContext } from 'react'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
-import UserMascot from '../assets/images/mascot/default-mascot.svg'
+import UserMascot from '../assets/images/mascot/moon/default-mascot.svg'
 import type { User } from '../database'
 import { colors } from '../styles/colors'
 import { spacing } from '../styles/spacing'

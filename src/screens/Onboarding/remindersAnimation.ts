@@ -1,4 +1,4 @@
-import source from '../../assets/animations/moon_reminders_and_todo.json'
+import source from '../../assets/animations/moon/moon-reminders-and-todo.json'
 
 // The gaze holds on the bell at frames 102–150 in this 60 fps export.
 const blinkFrames = [108, 120, 132]

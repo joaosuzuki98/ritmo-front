@@ -2,7 +2,7 @@ import { Pressable, Text, View, useWindowDimensions } from 'react-native'
 import { Fire, Lightning, List } from 'phosphor-react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
-import UserMascot from '../../assets/images/mascot/default-mascot.svg'
+import UserMascot from '../../assets/images/mascot/moon/default-mascot.svg'
 import { topBarStyles } from './TopBar.styles'
 import { getResponsiveScale } from '../../styles/responsive'
 import { useTranslation } from '../../localization/useTranslation'

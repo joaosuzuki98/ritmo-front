@@ -133,7 +133,7 @@ export const StartYourDayScreen = ({
                         autoPlay
                         loop
                         resizeMode="contain"
-                        source={require('../../assets/animations/moon_idle_2.json')}
+                        source={require('../../assets/animations/moon/moon-idle-2.json')}
                         style={{ height: moonHeight, width: moonWidth }}
                         testID="start-your-day-moon"
                     />
