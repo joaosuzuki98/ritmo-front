@@ -21,7 +21,7 @@ describe('local account database migration', () => {
             item => item.toVersion === 9,
         )
 
-        expect(databaseSchema.version).toBe(18)
+        expect(databaseSchema.version).toBe(19)
         expect(migration?.steps).toContainEqual({
             type: 'add_columns',
             table: 'users',
@@ -114,6 +114,25 @@ describe('local account database migration', () => {
                     isOptional: true,
                 },
             ],
+        })
+    })
+
+    it('adds an optional mascot type to existing user rows in version 19', () => {
+        const column = {
+            name: 'mascot_type',
+            type: 'string',
+            isOptional: true,
+        }
+
+        expect(databaseSchema.tables.users.columnArray).toContainEqual(column)
+        expect(
+            databaseMigrations.sortedMigrations.find(
+                item => item.toVersion === 19,
+            )?.steps,
+        ).toContainEqual({
+            type: 'add_columns',
+            table: 'users',
+            columns: [column],
         })
     })
 

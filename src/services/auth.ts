@@ -49,6 +49,7 @@ const persistAuthenticatedUser = async (
             _changed: '',
             name: remoteUser.name,
             mascot_name: remoteUser.mascotName,
+            mascot_type: remoteUser.mascotType ?? null,
             email: remoteUser.email,
             total_points: remoteUser.totalPoints,
             level: remoteUser.level,

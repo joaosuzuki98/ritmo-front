@@ -54,4 +54,30 @@ describe('pullChanges', () => {
             { headers: undefined },
         )
     })
+
+    it('requests the user profile when the mascot column is migrated', async () => {
+        const post = jest.fn().mockResolvedValue({
+            data: { changes: {}, timestamp: 2 },
+        })
+        const pullChanges = createPullChanges({
+            api: { post } as never,
+            path: '/sync/pull',
+        })
+
+        await pullChanges({
+            lastPulledAt: 1,
+            schemaVersion: 19,
+            migration: {
+                from: 18,
+                tables: [],
+                columns: [{ table: 'users', columns: ['mascot_type'] }],
+            },
+        } as never)
+
+        expect(post).toHaveBeenCalledWith(
+            '/sync/pull',
+            { lastPulledAt: 1, refreshMascotType: true },
+            { headers: undefined },
+        )
+    })
 })

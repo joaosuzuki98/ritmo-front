@@ -16,13 +16,14 @@ const tableSchema = (config: TableSchemaConfig) =>
     })
 
 export const databaseSchema = appSchema({
-    version: 18,
+    version: 19,
     tables: [
         tableSchema({
             name: 'users',
             columns: [
                 { name: 'name', type: 'string' },
                 { name: 'mascot_name', type: 'string', isOptional: true },
+                { name: 'mascot_type', type: 'string', isOptional: true },
                 { name: 'email', type: 'string', isIndexed: true },
                 { name: 'total_points', type: 'number' },
                 { name: 'level', type: 'number' },

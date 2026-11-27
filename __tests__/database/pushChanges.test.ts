@@ -183,6 +183,41 @@ describe('pushChanges', () => {
         ).resolves.toEqual({})
     })
 
+    it('includes a mascot-only profile update', async () => {
+        const post = jest.fn().mockResolvedValue({ status: 204 })
+        const pushChanges = createPushChanges({
+            api: { post } as never,
+            path: '/sync/push',
+        })
+
+        await pushChanges({
+            changes: {
+                users: {
+                    created: [],
+                    updated: [
+                        {
+                            id: 'user-1',
+                            mascot_type: 'mars',
+                            _status: 'updated',
+                            _changed: 'mascot_type',
+                        },
+                    ],
+                    deleted: [],
+                },
+            },
+            lastPulledAt: 1,
+        } as never)
+
+        expect(post.mock.calls[0][1].changes.users.updated).toEqual([
+            {
+                id: 'user-1',
+                mascot_type: 'mars',
+                _status: 'updated',
+                _changed: 'mascot_type',
+            },
+        ])
+    })
+
     it('rejects pushes above the server limit without sending a request', async () => {
         const post = jest.fn()
         const pushChanges = createPushChanges({

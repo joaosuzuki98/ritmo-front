@@ -24,11 +24,22 @@ type PullChangesOptions = {
 
 export const createPullChanges =
     ({ api, path, getAuthToken }: PullChangesOptions) =>
-    async ({ lastPulledAt }: SyncPullArgs): Promise<SyncPullResult> => {
+    async ({
+        lastPulledAt,
+        migration,
+    }: SyncPullArgs): Promise<SyncPullResult> => {
         const token = await getAuthToken?.()
+        const refreshMascotType = migration?.columns.some(
+            column =>
+                column.table === 'users' &&
+                column.columns.includes('mascot_type'),
+        )
         const response = await api.post(
             path,
-            { lastPulledAt: lastPulledAt ?? null },
+            {
+                lastPulledAt: lastPulledAt ?? null,
+                ...(refreshMascotType ? { refreshMascotType: true } : {}),
+            },
             {
                 headers: token
                     ? { Authorization: `Bearer ${token}` }

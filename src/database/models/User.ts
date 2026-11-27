@@ -6,6 +6,7 @@ export class User extends Model {
 
     @field('name') name!: string
     @field('mascot_name') mascotName?: string
+    @field('mascot_type') mascotType?: string
     @field('email') email!: string
     @field('total_points') totalPoints!: number
     @field('level') level!: number
