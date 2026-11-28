@@ -68,6 +68,11 @@ export const friendsEndpoints = {
         return publicProfileSchema.parse(response.data)
     },
     listFriends: () => loadPages('/friends', friendSchema),
+    listProfileFriends: (id: string) =>
+        loadPages(
+            `/friends/profiles/${encodeURIComponent(id)}/friends`,
+            friendSchema,
+        ),
     listInvitations: () => loadPages('/friend-invitations', invitationSchema),
     sendInvitation: async (handle: string) => {
         await api.post(

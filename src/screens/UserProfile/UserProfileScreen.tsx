@@ -8,6 +8,7 @@ import {
     useWindowDimensions,
 } from 'react-native'
 import { Fire, Lightning, Stack, Trophy } from 'phosphor-react-native'
+import axios from 'axios'
 
 import MoonMascot from '../../assets/images/mascot/moon/default-mascot.svg'
 import MarsMascot from '../../assets/images/mascot/mars/mars-mascot.svg'
@@ -21,6 +22,7 @@ import type { User } from '../../database'
 import { useTranslation } from '../../localization/useTranslation'
 import { useFriendsQuery } from '../../queries/useFriendsQuery'
 import { usePublicProfileQuery } from '../../queries/usePublicProfileQuery'
+import { usePublicProfileFriendsQuery } from '../../queries/usePublicProfileFriendsQuery'
 import type { Friend } from '../../services/endpoints/friends'
 import { colors } from '../../styles/colors'
 import { spacing } from '../../styles/spacing'
@@ -29,6 +31,8 @@ import {
     profileOverviewIconSize,
     profileScreenStyles as profileStyles,
 } from '../Profile/ProfileScreen.styles'
+import { FriendRow } from '../Profile/components/FriendRow'
+import { FriendsModal } from '../Profile/components/FriendsModal'
 
 type UserProfileScreenProps = {
     currentUser: User
@@ -36,6 +40,7 @@ type UserProfileScreenProps = {
     totalAccessDays: number
     onMenuPress: () => void
     onBack: () => void
+    onOpenUserProfile: (user: Friend) => void
 }
 
 export const UserProfileScreen = ({
@@ -44,13 +49,18 @@ export const UserProfileScreen = ({
     totalAccessDays,
     onMenuPress,
     onBack,
+    onOpenUserProfile,
 }: UserProfileScreenProps) => {
     const { t } = useTranslation()
     const { friends, send } = useFriendsQuery(currentUser.id)
     const profile = usePublicProfileQuery(currentUser.id, user.id)
+    const profileFriends = usePublicProfileFriendsQuery(currentUser.id, user.id)
     const { width } = useWindowDimensions()
     const mascotBadgeWidth = Math.max(0, (width - 140) / 2 - spacing.lg)
     const [sentHandle, setSentHandle] = useState('')
+    const [isFriendsVisible, setIsFriendsVisible] = useState(false)
+    const [sentFriendIds, setSentFriendIds] = useState<string[]>([])
+    const [inviteErrors, setInviteErrors] = useState<Record<string, string>>({})
     const isFriend = friends.data?.some(friend => friend.id === user.id)
     const hasSentInvitation = sentHandle === user.handle
     const Mascot =
@@ -112,6 +122,64 @@ export const UserProfileScreen = ({
         send.mutate(user.handle, {
             onSuccess: () => setSentHandle(user.handle),
         })
+    }
+    const handleSelectFriend = (friend: Friend) => {
+        setIsFriendsVisible(false)
+        onOpenUserProfile(friend)
+    }
+    const handleInviteFriend = (friend: Friend) => {
+        setInviteErrors(current => ({ ...current, [friend.id]: '' }))
+        send.mutate(friend.handle, {
+            onSuccess: () =>
+                setSentFriendIds(current => [...current, friend.id]),
+            onError: error => {
+                const status = axios.isAxiosError(error)
+                    ? error.response?.status
+                    : undefined
+                setInviteErrors(current => ({
+                    ...current,
+                    [friend.id]:
+                        status === 409
+                            ? 'A friendship or invitation already exists.'
+                            : 'Could not send invitation. Connect and try again.',
+                }))
+            },
+        })
+    }
+    const renderFriendAction = (friend: Friend) => {
+        if (
+            !friends.data ||
+            friend.id === currentUser.id ||
+            friends.data.some(item => item.id === friend.id)
+        )
+            return null
+        const isSent = sentFriendIds.includes(friend.id)
+        return (
+            <View style={styles.friendAction}>
+                <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={`${t('Add a friend')}: @${
+                        friend.handle
+                    }`}
+                    accessibilityState={{ disabled: isSent || send.isPending }}
+                    disabled={isSent || send.isPending}
+                    onPress={() => handleInviteFriend(friend)}
+                    style={styles.friendInvite}
+                >
+                    <Text style={profileStyles.link}>
+                        {t(isSent ? 'Invitation sent.' : 'Add a friend')}
+                    </Text>
+                </Pressable>
+                {inviteErrors[friend.id] ? (
+                    <Text
+                        accessibilityLiveRegion="polite"
+                        style={profileStyles.editError}
+                    >
+                        {t(inviteErrors[friend.id])}
+                    </Text>
+                ) : null}
+            </View>
+        )
     }
 
     return (
@@ -229,10 +297,48 @@ export const UserProfileScreen = ({
                     <Text style={profileStyles.sectionTitle}>
                         {t('Friends')}
                     </Text>
+                    <Pressable
+                        accessibilityLabel={`${t('Friends')}: ${t('View all')}`}
+                        accessibilityRole="button"
+                        disabled={!profileFriends.data}
+                        onPress={() => setIsFriendsVisible(true)}
+                        style={profileStyles.viewAll}
+                    >
+                        <Text style={profileStyles.link}>{t('View all')}</Text>
+                    </Pressable>
                 </View>
-                <Text style={profileStyles.empty}>
-                    {t('Profile information is not available yet.')}
-                </Text>
+                {profileFriends.isLoading ? (
+                    <Text style={profileStyles.empty}>
+                        {t('Loading friends...')}
+                    </Text>
+                ) : null}
+                {profileFriends.isError ? (
+                    <Pressable
+                        accessibilityRole="button"
+                        onPress={() => profileFriends.refetch()}
+                    >
+                        <Text style={profileStyles.empty}>
+                            {t(
+                                'Could not load friends. Connect and try again.',
+                            )}
+                        </Text>
+                        <Text style={profileStyles.link}>{t('Try again')}</Text>
+                    </Pressable>
+                ) : null}
+                {profileFriends.isSuccess &&
+                profileFriends.data.length === 0 ? (
+                    <Text style={profileStyles.empty}>
+                        {t('No friends to show.')}
+                    </Text>
+                ) : null}
+                {profileFriends.data?.slice(0, 5).map(friend => (
+                    <FriendRow
+                        key={friend.id}
+                        friend={friend}
+                        onPress={handleSelectFriend}
+                        action={renderFriendAction(friend)}
+                    />
+                ))}
                 <View style={profileStyles.sectionHeader}>
                     <Text style={profileStyles.sectionTitle}>
                         {t('Achievements')}
@@ -256,8 +362,14 @@ export const UserProfileScreen = ({
                 {friends.data && !isFriend && user.id !== currentUser.id ? (
                     <View style={styles.invite}>
                         <FormActionButton
-                            disabled={hasSentInvitation}
-                            isLoading={send.isPending}
+                            disabled={
+                                hasSentInvitation ||
+                                (send.isPending &&
+                                    send.variables !== user.handle)
+                            }
+                            isLoading={
+                                send.isPending && send.variables === user.handle
+                            }
                             onPress={handleSendInvitation}
                             title={t(
                                 hasSentInvitation
@@ -265,7 +377,9 @@ export const UserProfileScreen = ({
                                     : 'Send invite to become friend',
                             )}
                         />
-                        {send.isError && !hasSentInvitation ? (
+                        {send.isError &&
+                        send.variables === user.handle &&
+                        !hasSentInvitation ? (
                             <Text
                                 accessibilityLiveRegion="polite"
                                 style={profileStyles.editError}
@@ -278,6 +392,14 @@ export const UserProfileScreen = ({
                     </View>
                 ) : null}
             </ScrollView>
+            <FriendsModal
+                key={user.id}
+                isVisible={isFriendsVisible}
+                onClose={() => setIsFriendsVisible(false)}
+                friends={profileFriends.data ?? []}
+                onSelectFriend={handleSelectFriend}
+                renderFriendAction={renderFriendAction}
+            />
         </View>
     )
 }
@@ -292,4 +414,10 @@ const styles = StyleSheet.create({
         fontSize: typography.body.fontSize,
     },
     invite: { gap: spacing.sm, marginTop: spacing.md },
+    friendAction: { alignItems: 'flex-end', maxWidth: '45%' },
+    friendInvite: {
+        justifyContent: 'center',
+        minHeight: spacing.touchTarget,
+        paddingHorizontal: spacing.xs,
+    },
 })

@@ -108,6 +108,12 @@ export const profileScreenStyles = StyleSheet.create({
         flexDirection: 'row',
         minHeight: spacing.touchTarget + spacing.sm,
     },
+    friendRowContent: {
+        alignItems: 'center',
+        flex: 1,
+        flexDirection: 'row',
+        minHeight: spacing.touchTarget + spacing.sm,
+    },
     friendHandle: {
         color: colors.textMuted,
         fontFamily: typography.fontFamily,

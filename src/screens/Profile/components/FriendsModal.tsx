@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import type { ReactNode } from 'react'
 import { FlatList, Text, TextInput, View } from 'react-native'
 import { MagnifyingGlass } from 'phosphor-react-native'
 
@@ -13,7 +14,8 @@ type FriendsModalProps = {
     isVisible: boolean
     onClose: () => void
     friends: Friend[]
-    onSelectFriend: (friend: Friend) => void
+    onSelectFriend?: (friend: Friend) => void
+    renderFriendAction?: (friend: Friend) => ReactNode
 }
 
 export const FriendsModal = ({
@@ -21,6 +23,7 @@ export const FriendsModal = ({
     onClose,
     friends,
     onSelectFriend,
+    renderFriendAction,
 }: FriendsModalProps) => {
     const [search, setSearch] = useState('')
     const { t } = useTranslation()
@@ -62,7 +65,11 @@ export const FriendsModal = ({
                     <Text style={styles.empty}>{t('No friends found')}</Text>
                 }
                 renderItem={({ item }) => (
-                    <FriendRow friend={item} onPress={onSelectFriend} />
+                    <FriendRow
+                        friend={item}
+                        onPress={onSelectFriend}
+                        action={renderFriendAction?.(item)}
+                    />
                 )}
                 showsVerticalScrollIndicator={false}
             />

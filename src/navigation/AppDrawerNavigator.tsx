@@ -17,7 +17,7 @@ import { useDailyAccess } from './useDailyAccess'
 import { startLocalReminderManager } from '../notifications/localNotifications'
 import { useTranslation } from '../localization/useTranslation'
 import { ProfileNavigationContext } from '../components/TopBar/ProfileNavigationContext'
-import { UserProfileScreen } from '../screens/UserProfile/UserProfileScreen'
+import { UserProfileFlow } from './UserProfileFlow'
 
 type AppDrawerNavigatorProps = {
     currentUser: User
@@ -166,12 +166,18 @@ export const AppDrawerNavigator = ({
                                 })
                             }
                         >
-                            <UserProfileScreen
+                            <UserProfileFlow
+                                key={route.params.user.id}
                                 currentUser={currentUser}
-                                user={route.params.user}
+                                initialUser={route.params.user}
                                 totalAccessDays={access.totalAccessDays}
                                 onMenuPress={() => navigation.openDrawer()}
-                                onBack={() => {
+                                onOpenOwnProfile={() =>
+                                    navigation.navigate('Main', {
+                                        screen: 'Profile',
+                                    })
+                                }
+                                onClose={() => {
                                     if (navigation.canGoBack())
                                         navigation.goBack()
                                     else

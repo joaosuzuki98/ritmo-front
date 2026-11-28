@@ -6,9 +6,23 @@ import { FormActionButton } from '../../../src/components/FormActionButton'
 import type { User } from '../../../src/database'
 import { useFriendsQuery } from '../../../src/queries/useFriendsQuery'
 import { UserProfileScreen } from '../../../src/screens/UserProfile/UserProfileScreen'
+import { FriendsModal } from '../../../src/screens/Profile/components/FriendsModal'
 
 jest.mock('../../../src/queries/useFriendsQuery', () => ({
     useFriendsQuery: jest.fn(),
+}))
+jest.mock('../../../src/queries/usePublicProfileFriendsQuery', () => ({
+    usePublicProfileFriendsQuery: () => ({
+        data: [
+            { id: 'third', name: 'Jo', handle: 'jo123', mascotType: 'moon' },
+        ],
+        isSuccess: true,
+        isLoading: false,
+        isError: false,
+    }),
+}))
+jest.mock('../../../src/screens/Profile/components/FriendsModal', () => ({
+    FriendsModal: () => null,
 }))
 jest.mock('../../../src/queries/usePublicProfileQuery', () => ({
     usePublicProfileQuery: () => ({
@@ -51,6 +65,7 @@ describe('UserProfileScreen', () => {
         mascotType: 'moon',
     }
     const send = { mutate: jest.fn(), isPending: false, isError: false }
+    const onOpenUserProfile = jest.fn()
 
     afterEach(() => {
         act(() => renderer?.unmount())
@@ -72,6 +87,7 @@ describe('UserProfileScreen', () => {
                     totalAccessDays={1}
                     onMenuPress={jest.fn()}
                     onBack={jest.fn()}
+                    onOpenUserProfile={onOpenUserProfile}
                 />,
             )
         })
@@ -93,6 +109,68 @@ describe('UserProfileScreen', () => {
             .find(text => text.props.children === 'Troposphere')
         expect(league?.props.numberOfLines).toBe(1)
         expect(league?.props.adjustsFontSizeToFit).toBe(true)
+    })
+
+    it('shows the visited user friends and opens the complete list', () => {
+        renderProfile([friend])
+        const values = renderer.root
+            .findAllByType(Text)
+            .map(text => text.props.children)
+        expect(values).toContain('Jo')
+        expect(
+            renderer.root.findByType(FriendsModal).props.friends,
+        ).toHaveLength(1)
+        act(() =>
+            renderer.root
+                .findByProps({ accessibilityLabel: 'Friends: View all' })
+                .props.onPress(),
+        )
+        expect(renderer.root.findByType(FriendsModal).props.isVisible).toBe(
+            true,
+        )
+        act(() =>
+            renderer.root.findByType(FriendsModal).props.onSelectFriend({
+                id: 'third',
+                name: 'Jo',
+                handle: 'jo123',
+                mascotType: 'moon',
+            }),
+        )
+        expect(onOpenUserProfile).toHaveBeenCalledWith(
+            expect.objectContaining({ id: 'third' }),
+        )
+        expect(renderer.root.findByType(FriendsModal).props.isVisible).toBe(
+            false,
+        )
+    })
+
+    it('sends an invitation from a friend row without opening their profile', () => {
+        renderProfile([friend])
+        act(() =>
+            renderer.root
+                .findByProps({ accessibilityLabel: 'Add a friend: @jo123' })
+                .props.onPress(),
+        )
+        expect(send.mutate).toHaveBeenCalledWith('jo123', expect.any(Object))
+        expect(onOpenUserProfile).not.toHaveBeenCalled()
+        act(() => send.mutate.mock.calls[0][1].onSuccess())
+        expect(
+            renderer.root.findByProps({
+                accessibilityLabel: 'Add a friend: @jo123',
+            }).props.disabled,
+        ).toBe(true)
+    })
+
+    it('does not offer an invitation when the listed user is already a friend', () => {
+        renderProfile([
+            friend,
+            { id: 'third', name: 'Jo', handle: 'jo123', mascotType: 'moon' },
+        ])
+        expect(
+            renderer.root.findAllByProps({
+                accessibilityLabel: 'Add a friend: @jo123',
+            }),
+        ).toHaveLength(0)
     })
 
     it('sends an invitation to a non-friend and prevents duplicate submissions', () => {

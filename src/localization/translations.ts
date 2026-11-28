@@ -120,6 +120,7 @@ const portuguese: Record<string, string> = {
     'Coming soon': 'Em breve',
     'Search friends': 'Buscar amigos',
     'No friends found': 'Nenhum amigo encontrado',
+    'No friends to show.': 'Nenhum amigo para mostrar.',
     'Close friends': 'Fechar amigos',
     'Could not load profile. Connect and try again.':
         'Não foi possível carregar o perfil. Conecte-se e tente novamente.',
