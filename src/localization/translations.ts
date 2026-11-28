@@ -41,6 +41,33 @@ const portuguese: Record<string, string> = {
     Add: 'Adicionar',
     'Add item': 'Adicionar item',
     Profile: 'Perfil',
+    'Close add friend': 'Fechar convite de amizade',
+    'Friend identifier': 'Identificador do amigo',
+    'Enter a valid identifier.': 'Informe um identificador válido.',
+    'Send invitation': 'Enviar convite',
+    'Invitation sent.': 'Convite enviado.',
+    'User not found.': 'Usuário não encontrado.',
+    'A friendship or invitation already exists.':
+        'Já existe uma amizade ou convite entre vocês.',
+    'You cannot invite yourself.':
+        'Você não pode enviar um convite para si mesmo.',
+    'Could not send invitation. Connect and try again.':
+        'Não foi possível enviar o convite. Conecte-se e tente novamente.',
+    'Loading friends...': 'Carregando amigos...',
+    'Could not load friends. Connect and try again.':
+        'Não foi possível carregar os amigos. Conecte-se e tente novamente.',
+    'No friends yet.': 'Você ainda não tem amigos.',
+    'Friend invitations': 'Convites de amizade',
+    'Loading invitations...': 'Carregando convites...',
+    'Could not load invitations. Connect and try again.':
+        'Não foi possível carregar os convites. Conecte-se e tente novamente.',
+    'No pending invitations.': 'Nenhum convite pendente.',
+    'Accept invitation from': 'Aceitar convite de',
+    'Decline invitation from': 'Recusar convite de',
+    Accept: 'Aceitar',
+    Decline: 'Recusar',
+    'Could not answer invitation. Try again.':
+        'Não foi possível responder ao convite. Tente novamente.',
     'Edit username': 'Editar nome de usuário',
     'Edit profile': 'Editar perfil',
     'Close edit profile': 'Fechar edição do perfil',

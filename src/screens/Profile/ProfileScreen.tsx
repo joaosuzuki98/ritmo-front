@@ -23,10 +23,11 @@ import type { User } from '../../database'
 import { useTranslation } from '../../localization/useTranslation'
 import { colors } from '../../styles/colors'
 import { spacing } from '../../styles/spacing'
+import { useFriendsQuery } from '../../queries/useFriendsQuery'
 import { FriendRow } from './components/FriendRow'
 import { FriendsModal } from './components/FriendsModal'
 import { EditHandleModal } from './components/EditHandleModal'
-import { profileFriends } from './profileMock'
+import { AddFriendModal } from './components/AddFriendModal'
 import {
     profileOverviewIconSize,
     profileScreenStyles as styles,
@@ -48,6 +49,10 @@ export const ProfileScreen = ({
     const mascotBadgeWidth = Math.max(0, (width - 140) / 2 - spacing.lg)
     const [isFriendsVisible, setIsFriendsVisible] = useState(false)
     const [isEditVisible, setIsEditVisible] = useState(false)
+    const [isAddFriendVisible, setIsAddFriendVisible] = useState(false)
+    const { friends, invitations, send, decide } = useFriendsQuery(
+        currentUser.id,
+    )
     const [identity, setIdentity] = useState(() => ({
         name: currentUser.name,
         handle: currentUser.handle,
@@ -64,7 +69,7 @@ export const ProfileScreen = ({
         { label: 'TODOs', value: 10 },
         { label: 'Events', value: 10 },
         { label: 'Tasks', value: 10 },
-        { label: 'Friends', value: profileFriends.length },
+        { label: 'Friends', value: friends.data?.length ?? '—' },
     ]
     const overview = [
         {
@@ -198,8 +203,7 @@ export const ProfileScreen = ({
                     />
                     <FormActionButton
                         containerStyle={styles.action}
-                        disabled
-                        onPress={() => undefined}
+                        onPress={() => setIsAddFriendVisible(true)}
                         title={t('Add a friend')}
                     />
                 </View>
@@ -230,15 +234,108 @@ export const ProfileScreen = ({
                     <Pressable
                         accessibilityLabel={`${t('Friends')}: ${t('View all')}`}
                         accessibilityRole="button"
+                        disabled={!friends.data}
                         onPress={() => setIsFriendsVisible(true)}
                         style={styles.viewAll}
                     >
                         <Text style={styles.link}>{t('View all')}</Text>
                     </Pressable>
                 </View>
-                {profileFriends.slice(0, 5).map(friend => (
+                {friends.isLoading ? (
+                    <Text style={styles.empty}>{t('Loading friends...')}</Text>
+                ) : null}
+                {friends.isError ? (
+                    <Pressable
+                        accessibilityRole="button"
+                        onPress={() => friends.refetch()}
+                    >
+                        <Text style={styles.empty}>
+                            {t(
+                                'Could not load friends. Connect and try again.',
+                            )}
+                        </Text>
+                        <Text style={styles.link}>{t('Try again')}</Text>
+                    </Pressable>
+                ) : null}
+                {friends.isSuccess && friends.data.length === 0 ? (
+                    <Text style={styles.empty}>{t('No friends yet.')}</Text>
+                ) : null}
+                {friends.data?.slice(0, 5).map(friend => (
                     <FriendRow friend={friend} key={friend.id} />
                 ))}
+
+                <View style={styles.sectionHeader}>
+                    <Text style={styles.sectionTitle}>
+                        {t('Friend invitations')}
+                    </Text>
+                </View>
+                {invitations.isLoading ? (
+                    <Text style={styles.empty}>
+                        {t('Loading invitations...')}
+                    </Text>
+                ) : null}
+                {invitations.isError ? (
+                    <Pressable
+                        accessibilityRole="button"
+                        onPress={() => invitations.refetch()}
+                    >
+                        <Text style={styles.empty}>
+                            {t(
+                                'Could not load invitations. Connect and try again.',
+                            )}
+                        </Text>
+                        <Text style={styles.link}>{t('Try again')}</Text>
+                    </Pressable>
+                ) : null}
+                {invitations.isSuccess && invitations.data.length === 0 ? (
+                    <Text style={styles.empty}>
+                        {t('No pending invitations.')}
+                    </Text>
+                ) : null}
+                {invitations.data?.map(invitation => (
+                    <View key={invitation.id}>
+                        <FriendRow friend={invitation.sender} />
+                        <View style={styles.invitationActions}>
+                            <Pressable
+                                accessibilityRole="button"
+                                accessibilityLabel={`${t(
+                                    'Accept invitation from',
+                                )} @${invitation.sender.handle}`}
+                                disabled={decide.isPending}
+                                onPress={() =>
+                                    decide.mutate({
+                                        id: invitation.id,
+                                        decision: 'accept',
+                                    })
+                                }
+                                style={styles.invitationButton}
+                            >
+                                <Text style={styles.link}>{t('Accept')}</Text>
+                            </Pressable>
+                            <Pressable
+                                accessibilityRole="button"
+                                accessibilityLabel={`${t(
+                                    'Decline invitation from',
+                                )} @${invitation.sender.handle}`}
+                                disabled={decide.isPending}
+                                onPress={() =>
+                                    decide.mutate({
+                                        id: invitation.id,
+                                        decision: 'reject',
+                                    })
+                                }
+                                style={styles.invitationButton}
+                            >
+                                <Text style={styles.link}>{t('Decline')}</Text>
+                            </Pressable>
+                        </View>
+                    </View>
+                ))}
+                {decide.isError ? (
+                    <Text style={styles.editError}>
+                        {t('Could not answer invitation. Try again.')}
+                    </Text>
+                ) : null}
 
                 <View style={styles.sectionHeader}>
                     <Text style={styles.sectionTitle}>{t('Achievements')}</Text>
@@ -249,7 +346,14 @@ export const ProfileScreen = ({
             <FriendsModal
                 isVisible={isFriendsVisible}
                 onClose={() => setIsFriendsVisible(false)}
+                friends={friends.data ?? []}
             />
+            {isAddFriendVisible && (
+                <AddFriendModal
+                    onClose={() => setIsAddFriendVisible(false)}
+                    onSend={send.mutateAsync}
+                />
+            )}
             {isEditVisible && (
                 <EditHandleModal
                     currentUser={currentUser}

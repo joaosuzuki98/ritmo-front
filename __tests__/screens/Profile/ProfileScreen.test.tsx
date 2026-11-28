@@ -1,4 +1,4 @@
-import { FlatList, StyleSheet, TextInput } from 'react-native'
+import { FlatList, StyleSheet, Text, TextInput } from 'react-native'
 import { act, create } from 'react-test-renderer'
 import type { ReactTestRenderer } from 'react-test-renderer'
 
@@ -6,6 +6,8 @@ import type { User } from '../../../src/database'
 import { BottomSheetLayout } from '../../../src/components/BottomSheetLayout'
 import { MascotNameBadge } from '../../../src/components/MascotNameBadge'
 import { FriendsModal } from '../../../src/screens/Profile/components/FriendsModal'
+import { FriendRow } from '../../../src/screens/Profile/components/FriendRow'
+import { colors } from '../../../src/styles/colors'
 import { ProfileScreen } from '../../../src/screens/Profile/ProfileScreen'
 
 jest.mock('phosphor-react-native', () => {
@@ -38,6 +40,38 @@ jest.mock('../../../src/database', () => ({
 jest.mock('../../../src/services/endpoints/profile', () => ({
     profileEndpoints: { checkHandle: jest.fn(), updateHandle: jest.fn() },
 }))
+const mockDecide = jest.fn()
+jest.mock('../../../src/queries/useFriendsQuery', () => ({
+    useFriendsQuery: () => ({
+        friends: {
+            data: [
+                {
+                    id: '1',
+                    name: 'Stella',
+                    handle: 'stella',
+                    mascotType: 'mars',
+                },
+            ],
+            isSuccess: true,
+        },
+        invitations: {
+            data: [
+                {
+                    id: 'invitation-1',
+                    sender: {
+                        id: '2',
+                        name: 'Luna',
+                        handle: 'luna',
+                        mascotType: null,
+                    },
+                },
+            ],
+            isSuccess: true,
+        },
+        send: { mutateAsync: jest.fn() },
+        decide: { mutate: mockDecide, isPending: false },
+    }),
+}))
 
 const observableUser = (fields: Partial<User>) =>
     ({
@@ -65,6 +99,34 @@ describe('ProfileScreen', () => {
                 />,
             )
         })
+        const invitation = renderer.root
+            .findAllByType(FriendRow)
+            .find(row => row.props.friend.handle === 'luna')
+        const texts = invitation?.findAllByType(Text)
+        expect(texts?.map(text => text.props.children)).toEqual([
+            'Luna',
+            ['@', 'luna'],
+        ])
+        expect(StyleSheet.flatten(texts?.[0].props.style).color).toBe(
+            colors.white,
+        )
+        expect(StyleSheet.flatten(texts?.[1].props.style).color).toBe(
+            colors.textMuted,
+        )
+        const friend = renderer.root
+            .findAllByType(FriendRow)
+            .find(row => row.props.friend.handle === 'stella')
+        const friendTexts = friend?.findAllByType(Text)
+        expect(friendTexts?.map(text => text.props.children)).toEqual([
+            'Stella',
+            ['@', 'stella'],
+        ])
+        expect(StyleSheet.flatten(friendTexts?.[0].props.style).color).toBe(
+            colors.white,
+        )
+        expect(StyleSheet.flatten(friendTexts?.[1].props.style).color).toBe(
+            colors.textMuted,
+        )
         expect(renderer.root.findByType(FriendsModal).props.isVisible).toBe(
             false,
         )
@@ -80,6 +142,59 @@ describe('ProfileScreen', () => {
         expect(renderer.root.findByType(FriendsModal).props.isVisible).toBe(
             true,
         )
+    })
+
+    it('opens the add friend form and allows answering invitations', () => {
+        act(() => {
+            renderer = create(
+                <ProfileScreen
+                    currentUser={observableUser({
+                        id: 'me',
+                        name: 'User',
+                        totalPoints: 0,
+                    })}
+                    onMenuPress={jest.fn()}
+                    totalAccessDays={1}
+                />,
+            )
+        })
+        act(() =>
+            renderer.root
+                .findByProps({
+                    accessibilityLabel: 'Accept invitation from @luna',
+                })
+                .props.onPress(),
+        )
+        expect(mockDecide).toHaveBeenCalledWith({
+            id: 'invitation-1',
+            decision: 'accept',
+        })
+        act(() =>
+            renderer.root
+                .findByProps({
+                    accessibilityLabel: 'Decline invitation from @luna',
+                })
+                .props.onPress(),
+        )
+        expect(mockDecide).toHaveBeenCalledWith({
+            id: 'invitation-1',
+            decision: 'reject',
+        })
+        const {
+            FormActionButton,
+        } = require('../../../src/components/FormActionButton')
+        act(() =>
+            renderer.root
+                .findAllByType(FormActionButton)
+                .find(button => button.props.title === 'Add a friend')
+                ?.props.onPress(),
+        )
+        expect(
+            renderer.root.findByProps({
+                title: 'Add a friend',
+                closeAccessibilityLabel: 'Close add friend',
+            }),
+        ).toBeTruthy()
     })
 
     it('displays the real identity and reacts to user updates', () => {
@@ -160,15 +275,34 @@ describe('ProfileScreen', () => {
     it('filters friends ignoring case and @, and clears the search on close', () => {
         const onClose = jest.fn()
         act(() => {
-            renderer = create(<FriendsModal isVisible onClose={onClose} />)
+            renderer = create(
+                <FriendsModal
+                    isVisible
+                    onClose={onClose}
+                    friends={[
+                        {
+                            id: '1',
+                            name: 'Stella',
+                            handle: 'stella',
+                            mascotType: 'mars',
+                        },
+                        {
+                            id: '2',
+                            name: 'Luna',
+                            handle: 'luna',
+                            mascotType: null,
+                        },
+                    ]}
+                />,
+            )
         })
-        expect(renderer.root.findByType(FlatList).props.data).toHaveLength(10)
+        expect(renderer.root.findByType(FlatList).props.data).toHaveLength(2)
 
         act(() => {
             renderer.root.findByType(TextInput).props.onChangeText(' @STEL ')
         })
         expect(renderer.root.findByType(FlatList).props.data).toEqual([
-            expect.objectContaining({ handle: '@stella' }),
+            expect.objectContaining({ handle: 'stella' }),
         ])
 
         act(() => {

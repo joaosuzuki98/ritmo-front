@@ -109,11 +109,22 @@ export const profileScreenStyles = StyleSheet.create({
         minHeight: spacing.touchTarget + spacing.sm,
     },
     friendHandle: {
-        color: colors.text,
-        flex: 1,
+        color: colors.textMuted,
         fontFamily: typography.fontFamily,
         fontSize: typography.body.fontSize,
         marginLeft: spacing.sm,
+    },
+    friendIdentity: { flex: 1, justifyContent: 'center' },
+    friendName: {
+        color: colors.white,
+        fontFamily: typography.fontFamily,
+        fontSize: typography.body.fontSize,
+        marginLeft: spacing.sm,
+    },
+    invitationActions: { flexDirection: 'row', gap: spacing.md },
+    invitationButton: {
+        justifyContent: 'center',
+        minHeight: spacing.touchTarget,
     },
     friendHabits: {
         color: colors.text,

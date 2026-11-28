@@ -5,21 +5,26 @@ import { MagnifyingGlass } from 'phosphor-react-native'
 import { BottomSheetLayout } from '../../../components/BottomSheetLayout'
 import { useTranslation } from '../../../localization/useTranslation'
 import { colors } from '../../../styles/colors'
-import { profileFriends } from '../profileMock'
+import type { Friend } from '../../../services/endpoints/friends'
 import { profileScreenStyles as styles } from '../ProfileScreen.styles'
 import { FriendRow } from './FriendRow'
 
 type FriendsModalProps = {
     isVisible: boolean
     onClose: () => void
+    friends: Friend[]
 }
 
-export const FriendsModal = ({ isVisible, onClose }: FriendsModalProps) => {
+export const FriendsModal = ({
+    isVisible,
+    onClose,
+    friends,
+}: FriendsModalProps) => {
     const [search, setSearch] = useState('')
     const { t } = useTranslation()
     const query = search.trim().toLowerCase().replace(/^@/, '')
-    const friends = profileFriends.filter(friend =>
-        friend.handle.slice(1).toLowerCase().includes(query),
+    const filteredFriends = friends.filter(friend =>
+        friend.handle.toLowerCase().includes(query),
     )
     const handleClose = () => {
         setSearch('')
@@ -48,7 +53,7 @@ export const FriendsModal = ({ isVisible, onClose }: FriendsModalProps) => {
                 />
             </View>
             <FlatList
-                data={friends}
+                data={filteredFriends}
                 keyboardShouldPersistTaps="handled"
                 keyExtractor={friend => friend.id}
                 ListEmptyComponent={
