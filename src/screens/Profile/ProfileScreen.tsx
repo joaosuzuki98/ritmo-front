@@ -24,6 +24,7 @@ import { useTranslation } from '../../localization/useTranslation'
 import { colors } from '../../styles/colors'
 import { spacing } from '../../styles/spacing'
 import { useFriendsQuery } from '../../queries/useFriendsQuery'
+import type { Friend } from '../../services/endpoints/friends'
 import { FriendRow } from './components/FriendRow'
 import { FriendsModal } from './components/FriendsModal'
 import { EditHandleModal } from './components/EditHandleModal'
@@ -38,12 +39,14 @@ type ProfileScreenProps = {
     currentUser: User
     totalAccessDays: number
     onMenuPress: () => void
+    onOpenUserProfile: (user: Friend) => void
 }
 
 export const ProfileScreen = ({
     currentUser,
     totalAccessDays,
     onMenuPress,
+    onOpenUserProfile,
 }: ProfileScreenProps) => {
     const { t } = useTranslation()
     const { width } = useWindowDimensions()
@@ -84,8 +87,8 @@ export const ProfileScreen = ({
     ]
     const overview = [
         {
-            label: 'Days with completed habits',
-            value: stats.completionDays ?? '—',
+            label: 'Days streak',
+            value: stats.dayStreak ?? '—',
             icon: (
                 <Fire
                     color={colors.dayCount}
@@ -272,7 +275,11 @@ export const ProfileScreen = ({
                     <Text style={styles.empty}>{t('No friends yet.')}</Text>
                 ) : null}
                 {friends.data?.slice(0, 5).map(friend => (
-                    <FriendRow friend={friend} key={friend.id} />
+                    <FriendRow
+                        friend={friend}
+                        key={friend.id}
+                        onPress={onOpenUserProfile}
+                    />
                 ))}
 
                 <View style={styles.sectionHeader}>
@@ -305,7 +312,10 @@ export const ProfileScreen = ({
                 ) : null}
                 {invitations.data?.map(invitation => (
                     <View key={invitation.id}>
-                        <FriendRow friend={invitation.sender} />
+                        <FriendRow
+                            friend={invitation.sender}
+                            onPress={onOpenUserProfile}
+                        />
                         <View style={styles.invitationActions}>
                             <Pressable
                                 accessibilityRole="button"
@@ -358,6 +368,10 @@ export const ProfileScreen = ({
                 isVisible={isFriendsVisible}
                 onClose={() => setIsFriendsVisible(false)}
                 friends={friends.data ?? []}
+                onSelectFriend={friend => {
+                    setIsFriendsVisible(false)
+                    onOpenUserProfile(friend)
+                }}
             />
             {isAddFriendVisible && (
                 <AddFriendModal

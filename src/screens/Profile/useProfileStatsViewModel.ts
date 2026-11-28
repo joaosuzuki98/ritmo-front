@@ -8,9 +8,9 @@ import {
     type Habit,
     type TodoTask,
 } from '../../database'
-import { localDateKey } from '../../utils/normalizeLocalDate'
+import { calculateDayStreak } from '../../utils/calculateDayStreak'
 
-type CompletionStats = { completedHabits: number; completionDays: number }
+type CompletionStats = { completedHabits: number; dayStreak: number }
 
 export const useProfileStatsViewModel = (userId: string) => {
     const [habitIds, setHabitIds] = useState<string[] | null>(null)
@@ -70,7 +70,7 @@ export const useProfileStatsViewModel = (userId: string) => {
         setCompletionStats(null)
         if (!habitIds) return
         if (habitIds.length === 0) {
-            setCompletionStats({ completedHabits: 0, completionDays: 0 })
+            setCompletionStats({ completedHabits: 0, dayStreak: 0 })
             return
         }
         const subscription = database
@@ -84,9 +84,9 @@ export const useProfileStatsViewModel = (userId: string) => {
                 next: records =>
                     setCompletionStats({
                         completedHabits: records.length,
-                        completionDays: new Set(
-                            records.map(record => localDateKey(record.date)),
-                        ).size,
+                        dayStreak: calculateDayStreak(
+                            records.map(record => record.date),
+                        ),
                     }),
                 error: () => setCompletionStats(null),
             })

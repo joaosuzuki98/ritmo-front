@@ -160,6 +160,9 @@ export const AppNavigator = ({
                         <ProfileScreen
                             currentUser={currentUser}
                             onMenuPress={() => navigation.openDrawer()}
+                            onOpenUserProfile={user =>
+                                navigation.navigate('UserProfile', { user })
+                            }
                             totalAccessDays={totalAccessDays}
                         />
                     )}

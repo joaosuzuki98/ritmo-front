@@ -13,12 +13,14 @@ type FriendsModalProps = {
     isVisible: boolean
     onClose: () => void
     friends: Friend[]
+    onSelectFriend: (friend: Friend) => void
 }
 
 export const FriendsModal = ({
     isVisible,
     onClose,
     friends,
+    onSelectFriend,
 }: FriendsModalProps) => {
     const [search, setSearch] = useState('')
     const { t } = useTranslation()
@@ -59,7 +61,9 @@ export const FriendsModal = ({
                 ListEmptyComponent={
                     <Text style={styles.empty}>{t('No friends found')}</Text>
                 }
-                renderItem={({ item }) => <FriendRow friend={item} />}
+                renderItem={({ item }) => (
+                    <FriendRow friend={item} onPress={onSelectFriend} />
+                )}
                 showsVerticalScrollIndicator={false}
             />
         </BottomSheetLayout>

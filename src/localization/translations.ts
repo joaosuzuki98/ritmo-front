@@ -121,6 +121,11 @@ const portuguese: Record<string, string> = {
     'Search friends': 'Buscar amigos',
     'No friends found': 'Nenhum amigo encontrado',
     'Close friends': 'Fechar amigos',
+    'Could not load profile. Connect and try again.':
+        'Não foi possível carregar o perfil. Conecte-se e tente novamente.',
+    'Profile information is not available yet.':
+        'As informações deste perfil ainda não estão disponíveis.',
+    'Send invite to become friend': 'Enviar convite de amizade',
     Leaderboard: 'Ranking',
     Friends: 'Amigos',
     'Ask the Stars': 'Consulte os astros',

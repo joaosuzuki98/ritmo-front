@@ -12,6 +12,18 @@ const friendSchema = z.object({
     mascotType: z.string().nullable(),
 })
 const invitationSchema = z.object({ id: z.string(), sender: friendSchema })
+const publicProfileSchema = friendSchema.extend({
+    mascotName: z.string().nullable(),
+    totalPoints: z.number(),
+    habitCount: z.number().int().nonnegative(),
+    todoCount: z.number().int().nonnegative(),
+    eventCount: z.number().int().nonnegative(),
+    taskCount: z.number().int().nonnegative(),
+    completedHabits: z.number().int().nonnegative(),
+    completionDays: z.number().int().nonnegative(),
+    dayStreak: z.number().int().nonnegative(),
+    friendCount: z.number().int().nonnegative(),
+})
 const pageSchema = <T extends z.ZodType>(item: T) =>
     z.object({ data: z.array(item), page: z.number(), totalPages: z.number() })
 export type Friend = z.infer<typeof friendSchema>
@@ -41,6 +53,20 @@ const loadPages = async <T extends z.ZodType>(path: string, item: T) => {
 }
 
 export const friendsEndpoints = {
+    getProfile: async (id: string) => {
+        const response = await api.get(
+            `/friends/profiles/${encodeURIComponent(id)}`,
+            {
+                headers: await headers(),
+                params: {
+                    timeZone:
+                        Intl.DateTimeFormat().resolvedOptions().timeZone ||
+                        'UTC',
+                },
+            },
+        )
+        return publicProfileSchema.parse(response.data)
+    },
     listFriends: () => loadPages('/friends', friendSchema),
     listInvitations: () => loadPages('/friend-invitations', invitationSchema),
     sendInvitation: async (handle: string) => {

@@ -1,4 +1,4 @@
-import { Text, View } from 'react-native'
+import { Pressable, Text, View } from 'react-native'
 
 import MoonMascot from '../../../assets/images/mascot/moon/default-mascot.svg'
 import MarsMascot from '../../../assets/images/mascot/mars/mars-mascot.svg'
@@ -8,9 +8,10 @@ import { profileScreenStyles as styles } from '../ProfileScreen.styles'
 
 type FriendRowProps = {
     friend: Friend
+    onPress?: (friend: Friend) => void
 }
 
-export const FriendRow = ({ friend }: FriendRowProps) => {
+export const FriendRow = ({ friend, onPress }: FriendRowProps) => {
     const Mascot =
         friend.mascotType === 'mars'
             ? MarsMascot
@@ -19,12 +20,20 @@ export const FriendRow = ({ friend }: FriendRowProps) => {
             : MoonMascot
 
     return (
-        <View style={styles.friendRow}>
+        <Pressable
+            accessibilityRole={onPress ? 'button' : undefined}
+            accessibilityLabel={
+                onPress ? `${friend.name} @${friend.handle}` : undefined
+            }
+            disabled={!onPress}
+            onPress={() => onPress?.(friend)}
+            style={styles.friendRow}
+        >
             <Mascot width={36} height={36} />
             <View style={styles.friendIdentity}>
                 <Text style={styles.friendName}>{friend.name}</Text>
                 <Text style={styles.friendHandle}>@{friend.handle}</Text>
             </View>
-        </View>
+        </Pressable>
     )
 }

@@ -79,7 +79,7 @@ jest.mock('../../../src/screens/Profile/useProfileStatsViewModel', () => ({
         eventCount: 5,
         taskCount: 6,
         completedHabits: 8,
-        completionDays: 7,
+        dayStreak: 7,
     }),
 }))
 
@@ -105,6 +105,7 @@ describe('ProfileScreen', () => {
                         totalPoints: 27,
                     })}
                     onMenuPress={jest.fn()}
+                    onOpenUserProfile={jest.fn()}
                     totalAccessDays={7}
                 />,
             )
@@ -164,6 +165,7 @@ describe('ProfileScreen', () => {
                         totalPoints: 0,
                     })}
                     onMenuPress={jest.fn()}
+                    onOpenUserProfile={jest.fn()}
                     totalAccessDays={1}
                 />,
             )
@@ -225,6 +227,7 @@ describe('ProfileScreen', () => {
                 <ProfileScreen
                     currentUser={user}
                     onMenuPress={jest.fn()}
+                    onOpenUserProfile={jest.fn()}
                     totalAccessDays={1}
                 />,
             )
@@ -257,6 +260,7 @@ describe('ProfileScreen', () => {
             <ProfileScreen
                 currentUser={user}
                 onMenuPress={jest.fn()}
+                onOpenUserProfile={jest.fn()}
                 totalAccessDays={7}
             />
         )
@@ -292,6 +296,7 @@ describe('ProfileScreen', () => {
         act(() => {
             renderer = create(
                 <FriendsModal
+                    onSelectFriend={jest.fn()}
                     isVisible
                     onClose={onClose}
                     friends={[

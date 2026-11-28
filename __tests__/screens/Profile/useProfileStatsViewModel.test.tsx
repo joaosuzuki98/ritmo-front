@@ -19,6 +19,7 @@ describe('profile local statistics', () => {
         return null
     }
     beforeEach(() => {
+        jest.useFakeTimers().setSystemTime(new Date(2026, 0, 4, 12))
         jest.clearAllMocks()
         for (const key of Object.keys(observers)) delete observers[key]
         unsubscribes.length = 0
@@ -41,9 +42,12 @@ describe('profile local statistics', () => {
             return { query } as never
         })
     })
-    afterEach(() => act(() => renderer?.unmount()))
+    afterEach(() => {
+        act(() => renderer?.unmount())
+        jest.useRealTimers()
+    })
 
-    it('updates counts and distinct completed days from observed local data', () => {
+    it('updates counts and the current streak from observed local data', () => {
         act(() => {
             renderer = create(<Harness userId="user-1" />)
         })
@@ -66,14 +70,14 @@ describe('profile local statistics', () => {
             eventCount: 4,
             taskCount: 5,
             completedHabits: 3,
-            completionDays: 2,
+            dayStreak: 1,
         })
         act(() =>
             observers.completion_records.next([
                 { date: new Date(2026, 0, 3) },
             ] as never),
         )
-        expect(stats.completionDays).toBe(1)
+        expect(stats.dayStreak).toBe(1)
         expect(stats.completedHabits).toBe(1)
         expect(queries.habits).toHaveBeenCalledWith(
             expect.objectContaining({
@@ -90,7 +94,7 @@ describe('profile local statistics', () => {
             renderer = create(<Harness userId="user-1" />)
         })
         act(() => observers.habits.next([] as never))
-        expect(stats.completionDays).toBe(0)
+        expect(stats.dayStreak).toBe(0)
         act(() => observers.todo_tasks.error())
         expect(stats.todoCount).toBeNull()
         act(() => renderer.unmount())

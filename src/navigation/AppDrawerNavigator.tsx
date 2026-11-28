@@ -17,6 +17,7 @@ import { useDailyAccess } from './useDailyAccess'
 import { startLocalReminderManager } from '../notifications/localNotifications'
 import { useTranslation } from '../localization/useTranslation'
 import { ProfileNavigationContext } from '../components/TopBar/ProfileNavigationContext'
+import { UserProfileScreen } from '../screens/UserProfile/UserProfileScreen'
 
 type AppDrawerNavigatorProps = {
     currentUser: User
@@ -152,6 +153,32 @@ export const AppDrawerNavigator = ({
                                     })
                                 }
                                 totalAccessDays={access.totalAccessDays}
+                            />
+                        </ProfileNavigationContext.Provider>
+                    )}
+                </Drawer.Screen>
+                <Drawer.Screen name="UserProfile">
+                    {({ navigation, route }) => (
+                        <ProfileNavigationContext.Provider
+                            value={() =>
+                                navigation.navigate('Main', {
+                                    screen: 'Profile',
+                                })
+                            }
+                        >
+                            <UserProfileScreen
+                                currentUser={currentUser}
+                                user={route.params.user}
+                                totalAccessDays={access.totalAccessDays}
+                                onMenuPress={() => navigation.openDrawer()}
+                                onBack={() => {
+                                    if (navigation.canGoBack())
+                                        navigation.goBack()
+                                    else
+                                        navigation.navigate('Main', {
+                                            screen: 'Profile',
+                                        })
+                                }}
                             />
                         </ProfileNavigationContext.Provider>
                     )}
