@@ -109,6 +109,8 @@ const portuguese: Record<string, string> = {
     'Add a friend': 'Adicionar amigo',
     Overview: 'Visão geral',
     'Days streak': 'Dias seguidos',
+    'Days with completed habits': 'Dias com hábitos concluídos',
+    Troposphere: 'Troposfera',
     Diamond: 'Diamante',
     League: 'Liga',
     'Habits completed': 'Hábitos concluídos',

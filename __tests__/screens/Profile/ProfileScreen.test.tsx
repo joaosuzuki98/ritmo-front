@@ -72,6 +72,16 @@ jest.mock('../../../src/queries/useFriendsQuery', () => ({
         decide: { mutate: mockDecide, isPending: false },
     }),
 }))
+jest.mock('../../../src/screens/Profile/useProfileStatsViewModel', () => ({
+    useProfileStatsViewModel: () => ({
+        habitCount: 3,
+        todoCount: 4,
+        eventCount: 5,
+        taskCount: 6,
+        completedHabits: 8,
+        completionDays: 7,
+    }),
+}))
 
 const observableUser = (fields: Partial<User>) =>
     ({
@@ -220,6 +230,11 @@ describe('ProfileScreen', () => {
             )
         })
         expect(renderer.root.findByProps({ children: '@ana' })).toBeTruthy()
+        expect(renderer.root.findByProps({ children: 3 })).toBeTruthy()
+        expect(renderer.root.findByProps({ children: 7 })).toBeTruthy()
+        expect(
+            renderer.root.findByProps({ children: 'Troposphere' }),
+        ).toBeTruthy()
         act(() => notify(observableUser({ name: 'Ana', handle: 'novo' })))
         expect(renderer.root.findByProps({ children: '@novo' })).toBeTruthy()
         act(() =>

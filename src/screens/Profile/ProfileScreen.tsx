@@ -28,6 +28,7 @@ import { FriendRow } from './components/FriendRow'
 import { FriendsModal } from './components/FriendsModal'
 import { EditHandleModal } from './components/EditHandleModal'
 import { AddFriendModal } from './components/AddFriendModal'
+import { useProfileStatsViewModel } from './useProfileStatsViewModel'
 import {
     profileOverviewIconSize,
     profileScreenStyles as styles,
@@ -53,28 +54,38 @@ export const ProfileScreen = ({
     const { friends, invitations, send, decide } = useFriendsQuery(
         currentUser.id,
     )
+    const stats = useProfileStatsViewModel(currentUser.id)
     const [identity, setIdentity] = useState(() => ({
         name: currentUser.name,
         handle: currentUser.handle,
+        totalPoints: currentUser.totalPoints,
     }))
     useEffect(() => {
-        setIdentity({ name: currentUser.name, handle: currentUser.handle })
+        setIdentity({
+            name: currentUser.name,
+            handle: currentUser.handle,
+            totalPoints: currentUser.totalPoints,
+        })
         const subscription = currentUser.observe().subscribe(user => {
-            setIdentity({ name: user.name, handle: user.handle })
+            setIdentity({
+                name: user.name,
+                handle: user.handle,
+                totalPoints: user.totalPoints,
+            })
         })
         return () => subscription.unsubscribe()
     }, [currentUser])
     const counts = [
-        { label: 'Habits', value: 10 },
-        { label: 'TODOs', value: 10 },
-        { label: 'Events', value: 10 },
-        { label: 'Tasks', value: 10 },
+        { label: 'Habits', value: stats.habitCount ?? '—' },
+        { label: 'TODOs', value: stats.todoCount ?? '—' },
+        { label: 'Events', value: stats.eventCount ?? '—' },
+        { label: 'Tasks', value: stats.taskCount ?? '—' },
         { label: 'Friends', value: friends.data?.length ?? '—' },
     ]
     const overview = [
         {
-            label: 'Days streak',
-            value: '300',
+            label: 'Days with completed habits',
+            value: stats.completionDays ?? '—',
             icon: (
                 <Fire
                     color={colors.dayCount}
@@ -85,7 +96,7 @@ export const ProfileScreen = ({
         },
         {
             label: 'League',
-            value: t('Diamond'),
+            value: t('Troposphere'),
             icon: (
                 <Trophy
                     color={colors.warning}
@@ -96,7 +107,7 @@ export const ProfileScreen = ({
         },
         {
             label: 'Habits completed',
-            value: '531',
+            value: stats.completedHabits ?? '—',
             icon: (
                 <Stack
                     color={colors.profileHabits}
@@ -107,7 +118,7 @@ export const ProfileScreen = ({
         },
         {
             label: 'Total XP',
-            value: '14000',
+            value: identity.totalPoints,
             icon: (
                 <Lightning
                     color={colors.accent}
@@ -127,8 +138,8 @@ export const ProfileScreen = ({
             }
             title={t('Profile')}
             totalAccessDays={totalAccessDays}
-            totalPoints={currentUser.totalPoints}
-            userName={currentUser.name}
+            totalPoints={identity.totalPoints}
+            userName={identity.name}
         >
             <ScrollView
                 contentContainerStyle={styles.content}
