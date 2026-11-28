@@ -1,5 +1,6 @@
 import { DrawerContentScrollView } from '@react-navigation/drawer'
 import type { DrawerContentComponentProps } from '@react-navigation/drawer'
+import { useQueryClient } from '@tanstack/react-query'
 import {
     ChartBar,
     GearSix,
@@ -116,6 +117,7 @@ export const AppDrawerContent = ({
     currentUser,
 }: AppDrawerContentProps) => {
     const onLogout = useContext(AppDrawerLogoutContext)
+    const queryClient = useQueryClient()
     const { t } = useTranslation()
     const { bottom } = useSafeAreaInsets()
     const mainRoute = state.routes.find(route => route.name === 'Main')
@@ -135,8 +137,17 @@ export const AppDrawerContent = ({
                 habitId: undefined,
                 mode: undefined,
             })
-        else if (route === 'Leaderboard') navigation.navigate('Leaderboard')
-        else navigation.navigate('Main', { screen: route })
+        else if (route === 'Leaderboard') {
+            if (drawerRouteName === 'Leaderboard') {
+                queryClient
+                    .refetchQueries({
+                        queryKey: ['leaderboard', currentUser.id],
+                        type: 'active',
+                    })
+                    .catch(() => undefined)
+            }
+            navigation.navigate('Leaderboard')
+        } else navigation.navigate('Main', { screen: route })
     }
 
     return (

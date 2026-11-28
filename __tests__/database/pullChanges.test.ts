@@ -27,7 +27,7 @@ describe('pullChanges', () => {
 
         expect(post).toHaveBeenCalledWith(
             '/sync/pull',
-            { lastPulledAt: null },
+            { lastPulledAt: null, refreshExperience: true },
             { headers: { Authorization: 'Bearer access-token' } },
         )
         expect(result).toEqual(data)
@@ -50,7 +50,7 @@ describe('pullChanges', () => {
 
         expect(post).toHaveBeenCalledWith(
             '/sync/pull',
-            { lastPulledAt: 1760000000000 },
+            { lastPulledAt: 1760000000000, refreshExperience: true },
             { headers: undefined },
         )
     })
@@ -76,7 +76,11 @@ describe('pullChanges', () => {
 
         expect(post).toHaveBeenCalledWith(
             '/sync/pull',
-            { lastPulledAt: 1, refreshMascotType: true },
+            {
+                lastPulledAt: 1,
+                refreshMascotType: true,
+                refreshExperience: true,
+            },
             { headers: undefined },
         )
     })
@@ -100,7 +104,7 @@ describe('pullChanges', () => {
         } as never)
         expect(post).toHaveBeenCalledWith(
             '/sync/pull',
-            { lastPulledAt: 1, refreshHandle: true },
+            { lastPulledAt: 1, refreshHandle: true, refreshExperience: true },
             { headers: undefined },
         )
     })

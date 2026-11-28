@@ -42,6 +42,7 @@ export const createPullChanges =
             path,
             {
                 lastPulledAt: lastPulledAt ?? null,
+                refreshExperience: true,
                 ...(refreshMascotType ? { refreshMascotType: true } : {}),
                 ...(refreshHandle ? { refreshHandle: true } : {}),
             },

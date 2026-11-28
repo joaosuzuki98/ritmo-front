@@ -1,4 +1,5 @@
 import type { DrawerContentComponentProps } from '@react-navigation/drawer'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, create } from 'react-test-renderer'
 import type { ReactTestRenderer } from 'react-test-renderer'
 
@@ -18,8 +19,9 @@ jest.mock('react-native-safe-area-context', () => ({
 
 describe('AppDrawerContent', () => {
     let renderer: ReactTestRenderer
+    const queryClient = new QueryClient()
     const navigation = { closeDrawer: jest.fn(), navigate: jest.fn() }
-    const user = { name: 'Ana', email: 'ana@example.com' } as User
+    const user = { id: 'user-1', name: 'Ana', email: 'ana@example.com' } as User
 
     const renderDrawer = (drawerRoute: string, tabRoute: string) => {
         const props = {
@@ -37,7 +39,9 @@ describe('AppDrawerContent', () => {
         } as unknown as DrawerContentComponentProps
         act(() => {
             renderer = create(
-                <AppDrawerContent {...props} currentUser={user} />,
+                <QueryClientProvider client={queryClient}>
+                    <AppDrawerContent {...props} currentUser={user} />
+                </QueryClientProvider>,
             )
         })
     }
@@ -97,6 +101,21 @@ describe('AppDrawerContent', () => {
             renderer.root.findByProps({ accessibilityLabel: 'Leaderboard' })
                 .props.accessibilityState.selected,
         ).toBe(true)
+    })
+
+    it('refreshes the active leaderboard when selected again', () => {
+        const refetch = jest.spyOn(queryClient, 'refetchQueries')
+        renderDrawer('Leaderboard', 'Habits')
+        act(() =>
+            renderer.root
+                .findByProps({ accessibilityLabel: 'Leaderboard' })
+                .props.onPress(),
+        )
+        expect(refetch).toHaveBeenCalledWith({
+            queryKey: ['leaderboard', 'user-1'],
+            type: 'active',
+        })
+        refetch.mockRestore()
     })
 
     it('translates Home to Portuguese', () => {

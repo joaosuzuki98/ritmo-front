@@ -1,5 +1,9 @@
 import { synchronize } from '@nozbe/watermelondb/sync'
-import { synchronizeDatabase } from '../../src/database/sync/synchronize'
+import {
+    isApplyingRemoteChanges,
+    synchronizeDatabase,
+} from '../../src/database/sync/synchronize'
+import { createPushChanges } from '../../src/database/sync/pushChanges'
 
 jest.mock('@nozbe/watermelondb/sync', () => ({ synchronize: jest.fn() }))
 jest.mock('../../src/database', () => ({ database: {} }))
@@ -58,5 +62,46 @@ describe('synchronizeDatabase coordination', () => {
         expect(await firstFailure).toEqual(new Error('failed'))
         await expect(second).resolves.toBeUndefined()
         expect(mockSynchronize).toHaveBeenCalledTimes(2)
+    })
+
+    it('pulls again after completion changes update server XP', async () => {
+        jest.mocked(createPushChanges).mockImplementation(
+            ({ onCompletionChangesPushed }) =>
+                (async () => {
+                    onCompletionChangesPushed?.()
+                    return {}
+                }) as never,
+        )
+        mockSynchronize
+            .mockImplementationOnce(async options => {
+                await options.pushChanges?.({} as never)
+            })
+            .mockResolvedValueOnce(undefined)
+
+        await synchronizeDatabase({ baseUrl: 'https://example.test' })
+        expect(mockSynchronize).toHaveBeenCalledTimes(2)
+    })
+
+    it('marks remote changes while they are applied and clears the flag on error', async () => {
+        mockSynchronize.mockImplementationOnce(async options => {
+            expect(isApplyingRemoteChanges()).toBe(false)
+            await options.onWillApplyRemoteChanges?.({ remoteChangeCount: 1 })
+            expect(isApplyingRemoteChanges()).toBe(true)
+            throw new Error('failed to apply')
+        })
+        await expect(
+            synchronizeDatabase({ baseUrl: 'https://example.test' }),
+        ).rejects.toThrow('failed to apply')
+        expect(isApplyingRemoteChanges()).toBe(false)
+    })
+
+    it('clears the remote-application flag when the pull is applied', async () => {
+        mockSynchronize.mockImplementationOnce(async options => {
+            await options.onWillApplyRemoteChanges?.({ remoteChangeCount: 1 })
+            expect(isApplyingRemoteChanges()).toBe(true)
+            await options.onDidPullChanges?.({})
+            expect(isApplyingRemoteChanges()).toBe(false)
+        })
+        await synchronizeDatabase({ baseUrl: 'https://example.test' })
     })
 })

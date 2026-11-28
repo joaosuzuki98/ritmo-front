@@ -128,6 +128,15 @@ const portuguese: Record<string, string> = {
         'As informações deste perfil ainda não estão disponíveis.',
     'Send invite to become friend': 'Enviar convite de amizade',
     Leaderboard: 'Ranking',
+    'Global leaderboard': 'Ranking global',
+    'Ranked by total XP': 'Classificação por XP acumulado',
+    'Loading leaderboard': 'Carregando ranking',
+    'Syncing leaderboard': 'Sincronizando ranking...',
+    'Could not load leaderboard. Connect and try again.':
+        'Não foi possível carregar o ranking. Conecte-se e tente novamente.',
+    'No ranking entries yet.': 'Ainda não há participantes no ranking.',
+    'Your position': 'Sua posição',
+    Previous: 'Anterior',
     'You are in the': 'Você está na',
     'Top 30 advance to the next stage':
         'Os 30 primeiros avançam para a próxima etapa',
