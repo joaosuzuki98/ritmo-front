@@ -128,6 +128,9 @@ const portuguese: Record<string, string> = {
         'As informações deste perfil ainda não estão disponíveis.',
     'Send invite to become friend': 'Enviar convite de amizade',
     Leaderboard: 'Ranking',
+    'You are in the': 'Você está na',
+    'Top 30 advance to the next stage':
+        'Os 30 primeiros avançam para a próxima etapa',
     Friends: 'Amigos',
     'Ask the Stars': 'Consulte os astros',
     Statistics: 'Estatísticas',

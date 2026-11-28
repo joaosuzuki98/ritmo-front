@@ -15,5 +15,6 @@ export type RootParamList = {
     Main: NavigatorScreenParams<AppTabParamList>
     StartYourDay: undefined
     AskTheStars: { habitId?: string; mode?: 'weeklyLoad' } | undefined
+    Leaderboard: undefined
     UserProfile: { user: Friend }
 }

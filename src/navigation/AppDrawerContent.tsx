@@ -28,7 +28,7 @@ type AppDrawerContentProps = DrawerContentComponentProps & {
     currentUser: User
 }
 
-type MenuRoute = keyof AppTabParamList | 'AskTheStars'
+type MenuRoute = keyof AppTabParamList | 'AskTheStars' | 'Leaderboard'
 type MenuItem = {
     label: string
     route: MenuRoute | null
@@ -59,9 +59,9 @@ const menuItems: MenuItem[] = [
     },
     {
         label: 'Leaderboard',
-        route: null,
+        route: 'Leaderboard',
         icon: 'ranking',
-        isAvailable: false,
+        isAvailable: true,
     },
     {
         label: 'Friends',
@@ -122,7 +122,9 @@ export const AppDrawerContent = ({
     const mainState = mainRoute?.state
     const drawerRouteName = state.routes[state.index]?.name
     const activeRouteName =
-        drawerRouteName === 'StartYourDay' || drawerRouteName === 'AskTheStars'
+        drawerRouteName === 'StartYourDay' ||
+        drawerRouteName === 'AskTheStars' ||
+        drawerRouteName === 'Leaderboard'
             ? drawerRouteName
             : mainState?.routes?.[mainState.index ?? 0]?.name ?? 'Habits'
 
@@ -133,6 +135,7 @@ export const AppDrawerContent = ({
                 habitId: undefined,
                 mode: undefined,
             })
+        else if (route === 'Leaderboard') navigation.navigate('Leaderboard')
         else navigation.navigate('Main', { screen: route })
     }
 

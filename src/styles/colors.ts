@@ -38,4 +38,10 @@ export const colors = {
     onboardingGreen: '#56E39F',
     startYourDayGrass: '#14D664',
     passwordSuccess: '#1CDD6C',
+    leaderboardGold: '#A9A400',
+    leaderboardGoldBorder: '#E8E313',
+    leaderboardSilver: '#9D9F91',
+    leaderboardSilverBorder: '#DADDD0',
+    leaderboardBronze: '#9F722A',
+    leaderboardBronzeBorder: '#DBA34E',
 } as const

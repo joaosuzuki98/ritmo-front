@@ -80,6 +80,25 @@ describe('AppDrawerContent', () => {
         ).toBe(true)
     })
 
+    it('opens the leaderboard from the menu', () => {
+        renderDrawer('Main', 'Habits')
+        const leaderboard = renderer.root.findByProps({
+            accessibilityLabel: 'Leaderboard',
+        })
+        expect(leaderboard.props.accessibilityState.disabled).toBe(false)
+        act(() => leaderboard.props.onPress())
+        expect(navigation.closeDrawer).toHaveBeenCalledTimes(1)
+        expect(navigation.navigate).toHaveBeenCalledWith('Leaderboard')
+    })
+
+    it('marks the leaderboard as selected on its screen', () => {
+        renderDrawer('Leaderboard', 'Habits')
+        expect(
+            renderer.root.findByProps({ accessibilityLabel: 'Leaderboard' })
+                .props.accessibilityState.selected,
+        ).toBe(true)
+    })
+
     it('translates Home to Portuguese', () => {
         useLanguageStore.setState({ language: 'pt' })
         renderDrawer('Main', 'Habits')
