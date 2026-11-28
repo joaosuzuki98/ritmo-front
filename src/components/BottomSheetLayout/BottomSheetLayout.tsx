@@ -33,6 +33,7 @@ export type BottomSheetLayoutProps = {
     backdropColor?: string
     animation?: 'custom' | 'slide'
     shouldAvoidKeyboard?: boolean
+    avoidKeyboardOnAndroid?: boolean
     heightMode?: 'fixed' | 'max' | 'auto'
     heightRatio?: number
 }
@@ -53,6 +54,7 @@ export const BottomSheetLayout = ({
     backdropColor = theme.colors.bottomSheetBackdrop,
     animation = 'custom',
     shouldAvoidKeyboard = true,
+    avoidKeyboardOnAndroid = false,
     heightMode = 'max',
     heightRatio = theme.bottomSheet.heightRatio,
 }: BottomSheetLayoutProps) => {
@@ -166,7 +168,11 @@ export const BottomSheetLayout = ({
                 </Animated.View>
                 {shouldAvoidKeyboard ? (
                     <KeyboardAvoidingView
-                        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+                        behavior={
+                            Platform.OS === 'ios' || avoidKeyboardOnAndroid
+                                ? 'padding'
+                                : undefined
+                        }
                         className="flex-1 justify-end"
                         pointerEvents="box-none"
                     >
