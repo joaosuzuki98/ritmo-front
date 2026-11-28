@@ -1,6 +1,6 @@
 import { createDrawerNavigator } from '@react-navigation/drawer'
 import type { DrawerContentComponentProps } from '@react-navigation/drawer'
-import { useCallback, useEffect } from 'react'
+import { useCallback, useEffect, useReducer } from 'react'
 import { ActivityIndicator, Pressable, Text, View } from 'react-native'
 
 import { API_BASE_URL } from '../constants/api'
@@ -32,6 +32,13 @@ export const AppDrawerNavigator = ({
     onLogout,
 }: AppDrawerNavigatorProps) => {
     const { t } = useTranslation()
+    const [, refreshUser] = useReducer(value => value + 1, 0)
+    useEffect(() => {
+        const subscription = currentUser
+            .observe()
+            .subscribe(() => refreshUser())
+        return () => subscription.unsubscribe()
+    }, [currentUser])
     useEffect(() => {
         const syncManager = createSyncManager({
             baseUrl: API_BASE_URL,
