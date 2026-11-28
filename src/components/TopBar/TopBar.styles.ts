@@ -35,6 +35,13 @@ export const topBarStyles = StyleSheet.create({
         fontSize: 30,
         fontWeight: '400',
     },
+    gainedPoints: {
+        color: colors.onboardingPurple,
+        fontFamily: typography.semiboldFontFamily,
+        position: 'absolute',
+        right: 0,
+        top: -spacing.sm,
+    },
     lightning: { color: '#3048C0' },
     fire: { color: colors.dayCount },
     menu: { marginLeft: spacing.lg, padding: spacing.xs },
