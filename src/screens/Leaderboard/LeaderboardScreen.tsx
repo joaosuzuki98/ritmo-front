@@ -131,10 +131,11 @@ export const LeaderboardScreen = ({
                 <View style={styles.league}>
                     <TroposphereLeague width={92} height={103} />
                     <Text style={styles.leagueIntro}>
-                        {t('Global leaderboard')}
+                        {t('You are in the')}
                     </Text>
+                    <Text style={styles.leagueTitle}>{t('Troposphere')}</Text>
                     <Text style={styles.leagueDescription}>
-                        {t('Ranked by total XP')}
+                        {t('Top 30 advance to the next stage')}
                     </Text>
                 </View>
                 <View style={styles.ranking}>
@@ -238,6 +239,12 @@ const styles = StyleSheet.create({
         fontFamily: typography.fontFamily,
         fontSize: typography.body.fontSize,
         marginTop: spacing.xs,
+        textAlign: 'center',
+    },
+    leagueTitle: {
+        color: colors.text,
+        fontFamily: typography.semiboldFontFamily,
+        fontSize: typography.title.fontSize,
         textAlign: 'center',
     },
     ranking: { gap: spacing.lg, marginTop: spacing.xl * 2 },

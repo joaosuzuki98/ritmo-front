@@ -79,7 +79,9 @@ describe('LeaderboardScreen', () => {
             .map(text => text.props.children)
         expect(values).toEqual(
             expect.arrayContaining([
-                'Global leaderboard',
+                'You are in the',
+                'Troposphere',
+                'Top 30 advance to the next stage',
                 'Bia',
                 'Ana',
                 1,
