@@ -13,6 +13,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { BottomSheetLayout } from '../../components/BottomSheetLayout'
+import { MascotNameBadge } from '../../components/MascotNameBadge'
 import { StarBackground } from '../../components/StarBackground/StarBackground'
 import type { User } from '../../database'
 import { colors } from '../../styles/colors'
@@ -121,14 +122,11 @@ export const StartYourDayScreen = ({
                         },
                     ]}
                 >
-                    <View
+                    <MascotNameBadge
+                        name={currentUser.mascotName || currentUser.name}
                         style={[styles.nameBadge, { top: sceneHeight * 0.025 }]}
                         testID="mascot-name-badge"
-                    >
-                        <Text numberOfLines={1} style={styles.nameText}>
-                            {currentUser.mascotName || currentUser.name}
-                        </Text>
-                    </View>
+                    />
                     <LottieView
                         autoPlay
                         loop
@@ -405,18 +403,7 @@ const styles = StyleSheet.create({
     nameBadge: {
         position: 'absolute',
         left: '64%',
-        alignItems: 'center',
-        backgroundColor: colors.onboardingAction,
-        borderRadius: spacing.xl,
         maxWidth: '30%',
-        justifyContent: 'center',
-        paddingHorizontal: spacing.md,
-        paddingVertical: spacing.xxs,
-    },
-    nameText: {
-        ...typography.caption,
-        color: colors.text,
-        fontFamily: typography.fontFamily,
     },
     content: {
         flexGrow: 1,

@@ -4,25 +4,27 @@ import { colors } from '../../styles/colors'
 import { spacing } from '../../styles/spacing'
 import { typography } from '../../styles/typography'
 
+export const profileOverviewIconSize = typography.title.fontSize
+
 export const profileScreenStyles = StyleSheet.create({
     content: { paddingHorizontal: spacing.lg, paddingBottom: spacing.xl },
     identity: { alignItems: 'center', paddingTop: spacing.lg },
     avatarContainer: { position: 'relative' },
-    badge: {
-        backgroundColor: colors.accent,
-        borderRadius: spacing.lg,
-        left: '100%',
-        paddingHorizontal: spacing.md,
-        paddingVertical: spacing.xs,
+    badgeContainer: {
+        alignItems: 'flex-start',
         position: 'absolute',
         top: 0,
     },
-    badgeText: { color: colors.text, fontFamily: typography.fontFamily },
+    badge: { maxWidth: '100%' },
+    identityText: {
+        alignItems: 'center',
+        marginTop: spacing.lg,
+        position: 'relative',
+    },
     name: {
         color: colors.text,
         fontFamily: typography.fontFamily,
         fontSize: typography.heading.fontSize,
-        marginTop: spacing.lg,
     },
     handle: {
         color: colors.bottomBarMuted,
@@ -30,7 +32,15 @@ export const profileScreenStyles = StyleSheet.create({
         fontSize: typography.body.fontSize,
         marginTop: spacing.xxs,
     },
-    handleRow: { alignItems: 'center', flexDirection: 'row', gap: spacing.sm },
+    editIcon: {
+        alignItems: 'flex-end',
+        bottom: 0,
+        justifyContent: 'center',
+        position: 'absolute',
+        right: -(spacing.touchTarget / 2 + spacing.sm),
+        top: 0,
+        width: spacing.touchTarget / 2,
+    },
     counts: {
         flexDirection: 'row',
         justifyContent: 'space-between',
@@ -66,17 +76,20 @@ export const profileScreenStyles = StyleSheet.create({
         rowGap: spacing.xl,
         marginTop: spacing.xl,
     },
-    overviewItem: { flexDirection: 'row', width: '50%' },
-    overviewText: { flex: 1, marginLeft: spacing.xs },
+    overviewItem: { width: '50%' },
+    overviewMain: { alignItems: 'center', flexDirection: 'row' },
     overviewValue: {
         color: colors.text,
+        flex: 1,
         fontFamily: typography.semiboldFontFamily,
         fontSize: typography.title.fontSize,
+        marginLeft: spacing.xs,
     },
     overviewLabel: {
         color: colors.bottomBarMuted,
         fontFamily: typography.fontFamily,
         fontSize: typography.body.fontSize,
+        marginLeft: profileOverviewIconSize + spacing.xs,
     },
     sectionHeader: {
         alignItems: 'flex-end',

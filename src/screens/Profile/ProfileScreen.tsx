@@ -1,5 +1,11 @@
 import { useState } from 'react'
-import { Pressable, ScrollView, Text, View } from 'react-native'
+import {
+    Pressable,
+    ScrollView,
+    Text,
+    View,
+    useWindowDimensions,
+} from 'react-native'
 import {
     Fire,
     Lightning,
@@ -10,15 +16,20 @@ import {
 
 import MoonMascot from '../../assets/images/mascot/moon/default-mascot.svg'
 import { FormActionButton } from '../../components/FormActionButton'
+import { MascotNameBadge } from '../../components/MascotNameBadge'
 import { ScreenLayout } from '../../components/ScreenLayout'
 import { ScreenSubtitle } from '../../components/ScreenSubtitle'
 import type { User } from '../../database'
 import { useTranslation } from '../../localization/useTranslation'
 import { colors } from '../../styles/colors'
+import { spacing } from '../../styles/spacing'
 import { FriendRow } from './components/FriendRow'
 import { FriendsModal } from './components/FriendsModal'
 import { profileFriends } from './profileMock'
-import { profileScreenStyles as styles } from './ProfileScreen.styles'
+import {
+    profileOverviewIconSize,
+    profileScreenStyles as styles,
+} from './ProfileScreen.styles'
 
 type ProfileScreenProps = {
     currentUser: User
@@ -32,6 +43,8 @@ export const ProfileScreen = ({
     onMenuPress,
 }: ProfileScreenProps) => {
     const { t } = useTranslation()
+    const { width } = useWindowDimensions()
+    const mascotBadgeWidth = Math.max(0, (width - 140) / 2 - spacing.lg)
     const [isFriendsVisible, setIsFriendsVisible] = useState(false)
     const counts = [
         { label: 'Habits', value: 10 },
@@ -44,24 +57,46 @@ export const ProfileScreen = ({
         {
             label: 'Days streak',
             value: '300',
-            icon: <Fire color={colors.dayCount} size={28} weight="fill" />,
+            icon: (
+                <Fire
+                    color={colors.dayCount}
+                    size={profileOverviewIconSize}
+                    weight="fill"
+                />
+            ),
         },
         {
             label: 'League',
             value: t('Diamond'),
-            icon: <Trophy color={colors.warning} size={28} weight="fill" />,
+            icon: (
+                <Trophy
+                    color={colors.warning}
+                    size={profileOverviewIconSize}
+                    weight="fill"
+                />
+            ),
         },
         {
             label: 'Habits completed',
             value: '531',
             icon: (
-                <Stack color={colors.profileHabits} size={28} weight="fill" />
+                <Stack
+                    color={colors.profileHabits}
+                    size={profileOverviewIconSize}
+                    weight="fill"
+                />
             ),
         },
         {
             label: 'Total XP',
             value: '14000',
-            icon: <Lightning color={colors.accent} size={28} weight="fill" />,
+            icon: (
+                <Lightning
+                    color={colors.accent}
+                    size={profileOverviewIconSize}
+                    weight="fill"
+                />
+            ),
         },
     ]
 
@@ -84,17 +119,36 @@ export const ProfileScreen = ({
                 <View style={styles.identity}>
                     <View style={styles.avatarContainer}>
                         <MoonMascot width={140} height={140} />
-                        <View style={styles.badge}>
-                            <Text style={styles.badgeText}>John</Text>
+                        <View
+                            testID="profile-mascot-badge-container"
+                            style={[
+                                styles.badgeContainer,
+                                {
+                                    right: -mascotBadgeWidth,
+                                    width: mascotBadgeWidth,
+                                },
+                            ]}
+                        >
+                            <MascotNameBadge
+                                name={
+                                    currentUser.mascotName || currentUser.name
+                                }
+                                style={styles.badge}
+                            />
                         </View>
                     </View>
-                    <Text style={styles.name}>Teste da Silva</Text>
-                    <View style={styles.handleRow}>
+                    <View style={styles.identityText}>
+                        <Text style={styles.name}>Teste da Silva</Text>
                         <Text style={styles.handle}>@testedasilva</Text>
-                        <PencilSimple
-                            color={colors.onboardingPurple}
-                            size={18}
-                        />
+                        <View
+                            style={styles.editIcon}
+                            testID="profile-edit-icon"
+                        >
+                            <PencilSimple
+                                color={colors.onboardingPurple}
+                                size={18}
+                            />
+                        </View>
                     </View>
                 </View>
 
@@ -133,8 +187,8 @@ export const ProfileScreen = ({
                 <View style={styles.overview}>
                     {overview.map(item => (
                         <View key={item.label} style={styles.overviewItem}>
-                            {item.icon}
-                            <View style={styles.overviewText}>
+                            <View style={styles.overviewMain}>
+                                {item.icon}
                                 <Text
                                     numberOfLines={1}
                                     adjustsFontSizeToFit
@@ -142,10 +196,10 @@ export const ProfileScreen = ({
                                 >
                                     {item.value}
                                 </Text>
-                                <Text style={styles.overviewLabel}>
-                                    {t(item.label)}
-                                </Text>
                             </View>
+                            <Text style={styles.overviewLabel}>
+                                {t(item.label)}
+                            </Text>
                         </View>
                     ))}
                 </View>

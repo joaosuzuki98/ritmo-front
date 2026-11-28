@@ -1,9 +1,10 @@
-import { FlatList, TextInput } from 'react-native'
+import { FlatList, StyleSheet, TextInput } from 'react-native'
 import { act, create } from 'react-test-renderer'
 import type { ReactTestRenderer } from 'react-test-renderer'
 
 import type { User } from '../../../src/database'
 import { BottomSheetLayout } from '../../../src/components/BottomSheetLayout'
+import { MascotNameBadge } from '../../../src/components/MascotNameBadge'
 import { FriendsModal } from '../../../src/screens/Profile/components/FriendsModal'
 import { ProfileScreen } from '../../../src/screens/Profile/ProfileScreen'
 
@@ -60,6 +61,46 @@ describe('ProfileScreen', () => {
 
         expect(renderer.root.findByType(FriendsModal).props.isVisible).toBe(
             true,
+        )
+    })
+
+    it('shows the mascot name and falls back to the user name', () => {
+        const user = {
+            name: 'User',
+            mascotName: 'Luna',
+            totalPoints: 27,
+        } as User
+        const renderProfile = () => (
+            <ProfileScreen
+                currentUser={user}
+                onMenuPress={jest.fn()}
+                totalAccessDays={7}
+            />
+        )
+        act(() => {
+            renderer = create(renderProfile())
+        })
+        expect(renderer.root.findByType(MascotNameBadge).props.name).toBe(
+            'Luna',
+        )
+        const badgeStyle = StyleSheet.flatten(
+            renderer.root.findByProps({
+                testID: 'profile-mascot-badge-container',
+            }).props.style,
+        )
+        const editStyle = StyleSheet.flatten(
+            renderer.root.findByProps({ testID: 'profile-edit-icon' }).props
+                .style,
+        )
+        expect(badgeStyle.width).toBeGreaterThan(0)
+        expect(badgeStyle.right).toBe(-badgeStyle.width)
+        expect(editStyle.width).toBeGreaterThan(0)
+        expect(editStyle.right).toBeLessThan(0)
+
+        user.mascotName = undefined
+        act(() => renderer.update(renderProfile()))
+        expect(renderer.root.findByType(MascotNameBadge).props.name).toBe(
+            'User',
         )
     })
 
