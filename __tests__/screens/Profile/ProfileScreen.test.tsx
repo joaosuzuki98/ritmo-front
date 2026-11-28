@@ -29,6 +29,21 @@ jest.mock('../../../src/components/BottomSheetLayout', () => ({
 jest.mock('../../../src/localization/useTranslation', () => ({
     useTranslation: () => ({ t: (text: string) => text }),
 }))
+jest.mock('../../../src/database/sync/synchronize', () => ({
+    synchronizeDatabase: jest.fn(),
+}))
+jest.mock('../../../src/database', () => ({
+    database: { write: jest.fn() },
+}))
+jest.mock('../../../src/services/endpoints/profile', () => ({
+    profileEndpoints: { checkHandle: jest.fn(), updateHandle: jest.fn() },
+}))
+
+const observableUser = (fields: Partial<User>) =>
+    ({
+        ...fields,
+        observe: () => ({ subscribe: () => ({ unsubscribe: jest.fn() }) }),
+    } as unknown as User)
 
 describe('ProfileScreen', () => {
     let renderer: ReactTestRenderer
@@ -41,7 +56,10 @@ describe('ProfileScreen', () => {
         act(() => {
             renderer = create(
                 <ProfileScreen
-                    currentUser={{ name: 'User', totalPoints: 27 } as User}
+                    currentUser={observableUser({
+                        name: 'User',
+                        totalPoints: 27,
+                    })}
                     onMenuPress={jest.fn()}
                     totalAccessDays={7}
                 />,
@@ -64,12 +82,47 @@ describe('ProfileScreen', () => {
         )
     })
 
+    it('displays the real identity and reacts to user updates', () => {
+        let notify: (user: User) => void = () => undefined
+        const user = observableUser({
+            name: 'Ana',
+            handle: 'ana',
+            totalPoints: 0,
+        })
+        user.observe = (() => ({
+            subscribe: (callback: (value: User) => void) => {
+                notify = callback
+                return { unsubscribe: jest.fn() }
+            },
+        })) as unknown as User['observe']
+        act(() => {
+            renderer = create(
+                <ProfileScreen
+                    currentUser={user}
+                    onMenuPress={jest.fn()}
+                    totalAccessDays={1}
+                />,
+            )
+        })
+        expect(renderer.root.findByProps({ children: '@ana' })).toBeTruthy()
+        act(() => notify(observableUser({ name: 'Ana', handle: 'novo' })))
+        expect(renderer.root.findByProps({ children: '@novo' })).toBeTruthy()
+        act(() =>
+            renderer.root
+                .findByProps({ accessibilityLabel: 'Edit profile' })
+                .props.onPress(),
+        )
+        expect(
+            renderer.root.findByProps({ title: 'Edit profile' }),
+        ).toBeTruthy()
+    })
+
     it('shows the mascot name and falls back to the user name', () => {
-        const user = {
+        const user = observableUser({
             name: 'User',
             mascotName: 'Luna',
             totalPoints: 27,
-        } as User
+        })
         const renderProfile = () => (
             <ProfileScreen
                 currentUser={user}

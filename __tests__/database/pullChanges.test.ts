@@ -80,4 +80,28 @@ describe('pullChanges', () => {
             { headers: undefined },
         )
     })
+
+    it('requests a handle refresh after the local user migration', async () => {
+        const post = jest
+            .fn()
+            .mockResolvedValue({ data: { changes: {}, timestamp: 2 } })
+        const pullChanges = createPullChanges({
+            api: { post } as never,
+            path: '/sync/pull',
+        })
+        await pullChanges({
+            lastPulledAt: 1,
+            schemaVersion: 20,
+            migration: {
+                from: 19,
+                tables: [],
+                columns: [{ table: 'users', columns: ['handle'] }],
+            },
+        } as never)
+        expect(post).toHaveBeenCalledWith(
+            '/sync/pull',
+            { lastPulledAt: 1, refreshHandle: true },
+            { headers: undefined },
+        )
+    })
 })

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
     Pressable,
     ScrollView,
@@ -25,6 +25,7 @@ import { colors } from '../../styles/colors'
 import { spacing } from '../../styles/spacing'
 import { FriendRow } from './components/FriendRow'
 import { FriendsModal } from './components/FriendsModal'
+import { EditHandleModal } from './components/EditHandleModal'
 import { profileFriends } from './profileMock'
 import {
     profileOverviewIconSize,
@@ -46,6 +47,18 @@ export const ProfileScreen = ({
     const { width } = useWindowDimensions()
     const mascotBadgeWidth = Math.max(0, (width - 140) / 2 - spacing.lg)
     const [isFriendsVisible, setIsFriendsVisible] = useState(false)
+    const [isEditVisible, setIsEditVisible] = useState(false)
+    const [identity, setIdentity] = useState(() => ({
+        name: currentUser.name,
+        handle: currentUser.handle,
+    }))
+    useEffect(() => {
+        setIdentity({ name: currentUser.name, handle: currentUser.handle })
+        const subscription = currentUser.observe().subscribe(user => {
+            setIdentity({ name: user.name, handle: user.handle })
+        })
+        return () => subscription.unsubscribe()
+    }, [currentUser])
     const counts = [
         { label: 'Habits', value: 10 },
         { label: 'TODOs', value: 10 },
@@ -138,9 +151,17 @@ export const ProfileScreen = ({
                         </View>
                     </View>
                     <View style={styles.identityText}>
-                        <Text style={styles.name}>Teste da Silva</Text>
-                        <Text style={styles.handle}>@testedasilva</Text>
-                        <View
+                        <Text style={styles.name}>{identity.name}</Text>
+                        <Text style={styles.handle}>
+                            {identity.handle
+                                ? `@${identity.handle}`
+                                : t('Sync to load username')}
+                        </Text>
+                        <Pressable
+                            accessibilityRole="button"
+                            accessibilityLabel={t('Edit profile')}
+                            onPress={() => setIsEditVisible(true)}
+                            hitSlop={10}
                             style={styles.editIcon}
                             testID="profile-edit-icon"
                         >
@@ -148,7 +169,7 @@ export const ProfileScreen = ({
                                 color={colors.onboardingPurple}
                                 size={18}
                             />
-                        </View>
+                        </Pressable>
                     </View>
                 </View>
 
@@ -229,6 +250,12 @@ export const ProfileScreen = ({
                 isVisible={isFriendsVisible}
                 onClose={() => setIsFriendsVisible(false)}
             />
+            {isEditVisible && (
+                <EditHandleModal
+                    currentUser={currentUser}
+                    onClose={() => setIsEditVisible(false)}
+                />
+            )}
         </ScreenLayout>
     )
 }

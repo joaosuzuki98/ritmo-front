@@ -34,11 +34,16 @@ export const createPullChanges =
                 column.table === 'users' &&
                 column.columns.includes('mascot_type'),
         )
+        const refreshHandle = migration?.columns.some(
+            column =>
+                column.table === 'users' && column.columns.includes('handle'),
+        )
         const response = await api.post(
             path,
             {
                 lastPulledAt: lastPulledAt ?? null,
                 ...(refreshMascotType ? { refreshMascotType: true } : {}),
+                ...(refreshHandle ? { refreshHandle: true } : {}),
             },
             {
                 headers: token

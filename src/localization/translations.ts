@@ -41,6 +41,39 @@ const portuguese: Record<string, string> = {
     Add: 'Adicionar',
     'Add item': 'Adicionar item',
     Profile: 'Perfil',
+    'Edit username': 'Editar nome de usuário',
+    'Edit profile': 'Editar perfil',
+    'Close edit profile': 'Fechar edição do perfil',
+    Identifier: 'Identificador',
+    'Identifier is unavailable.': 'Identificador indisponível.',
+    'Please enter an identifier.': 'Informe um identificador.',
+    'Name must contain at most 100 characters.':
+        'O nome deve ter no máximo 100 caracteres.',
+    'Could not save name. Please try again.':
+        'Não foi possível salvar o nome. Tente novamente.',
+    'Identifier saved, but name could not be saved. Try again.':
+        'Identificador salvo, mas não foi possível salvar o nome. Tente novamente.',
+    'Could not save identifier. Connect and try again.':
+        'Não foi possível salvar o identificador. Conecte-se e tente novamente.',
+    'Profile saved, but sync failed. Retry or close and sync later.':
+        'Perfil salvo, mas a sincronização falhou. Tente novamente ou feche e sincronize depois.',
+    'Close edit username': 'Fechar edição do nome de usuário',
+    Username: 'Nome de usuário',
+    'Username without @': 'Nome de usuário sem @',
+    'Your username is unique and can be changed online.':
+        'Seu nome de usuário é único e pode ser alterado com conexão à internet.',
+    'Use 3 to 30 letters, numbers, dots or underscores.':
+        'Use de 3 a 30 letras sem acento, números, pontos ou sublinhados.',
+    'Username is available.': 'Nome de usuário disponível.',
+    'Username is unavailable.': 'Nome de usuário indisponível.',
+    'Could not check availability. Connect and try again.':
+        'Não foi possível verificar a disponibilidade. Conecte-se e tente novamente.',
+    'Could not save username. Connect and try again.':
+        'Não foi possível salvar o nome de usuário. Conecte-se e tente novamente.',
+    'Username saved, but sync failed. Retry or close and sync later.':
+        'Nome de usuário salvo, mas a sincronização falhou. Tente novamente ou feche e sincronize depois.',
+    'Check availability': 'Verificar disponibilidade',
+    'Sync to load username': 'Sincronize para carregar o nome de usuário',
     'Your personal space': 'Seu espaço pessoal',
     TODOs: 'Tarefas',
     Events: 'Eventos',

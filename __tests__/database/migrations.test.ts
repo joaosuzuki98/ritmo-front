@@ -2,6 +2,19 @@ import { databaseMigrations } from '../../src/database/migrations'
 import { databaseSchema } from '../../src/database/schema'
 
 describe('local account database migration', () => {
+    it('adds the optional server-owned handle in version 20', () => {
+        const column = { name: 'handle', type: 'string', isOptional: true }
+        expect(databaseSchema.tables.users.columnArray).toContainEqual(column)
+        expect(
+            databaseMigrations.sortedMigrations.find(
+                item => item.toVersion === 20,
+            )?.steps,
+        ).toContainEqual({
+            type: 'add_columns',
+            table: 'users',
+            columns: [column],
+        })
+    })
     it('adds device-local access tracking with a zero count for existing accounts', () => {
         const columns = [
             { name: 'total_access_days', type: 'number', isOptional: true },
@@ -21,7 +34,7 @@ describe('local account database migration', () => {
             item => item.toVersion === 9,
         )
 
-        expect(databaseSchema.version).toBe(19)
+        expect(databaseSchema.version).toBe(20)
         expect(migration?.steps).toContainEqual({
             type: 'add_columns',
             table: 'users',

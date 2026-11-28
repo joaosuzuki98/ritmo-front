@@ -5,6 +5,7 @@ export class User extends Model {
     static table = 'users'
 
     @field('name') name!: string
+    @field('handle') handle?: string
     @field('mascot_name') mascotName?: string
     @field('mascot_type') mascotType?: string
     @field('email') email!: string

@@ -150,4 +150,15 @@ export const profileScreenStyles = StyleSheet.create({
         marginTop: spacing.lg,
         textAlign: 'center',
     },
+    editForm: { gap: spacing.md, paddingVertical: spacing.lg },
+    editHelp: {
+        color: colors.textMuted,
+        fontFamily: typography.fontFamily,
+        fontSize: typography.body.fontSize,
+    },
+    editError: {
+        color: colors.danger,
+        fontFamily: typography.fontFamily,
+        fontSize: typography.body.fontSize,
+    },
 })

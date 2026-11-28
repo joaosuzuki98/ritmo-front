@@ -480,5 +480,17 @@ export const databaseMigrations = schemaMigrations({
                 },
             ],
         },
+        {
+            toVersion: 20,
+            steps: [
+                {
+                    type: 'add_columns',
+                    table: 'users',
+                    columns: [
+                        { name: 'handle', type: 'string', isOptional: true },
+                    ],
+                },
+            ],
+        },
     ],
 })
