@@ -6,11 +6,13 @@ import type { DrawerNavigationProp } from '@react-navigation/drawer'
 
 import type { User } from '../database'
 import { BottomBar } from '../components/BottomBar'
+import { ProfileNavigationContext } from '../components/TopBar/ProfileNavigationContext'
 import { HabitsDashboardScreen } from '../screens/HabitsDashboard/HabitsDashboardScreen'
 import { RemindersScreen } from '../screens/Reminders/RemindersScreen'
 import { ScheduleScreen } from '../screens/Schedule/ScheduleScreen'
 import { SettingsScreen } from '../screens/Settings/SettingsScreen'
 import { TodoScreen } from '../screens/Todo/TodoScreen'
+import { ProfileScreen } from '../screens/Profile/ProfileScreen'
 import type { AppTabParamList, RootParamList } from './types'
 
 type AppNavigatorProps = {
@@ -36,7 +38,7 @@ export const AppNavigator = ({
     const closeAddHabitModal = () => setIsAddHabitModalVisible(false)
     const openAddItem = useCallback(
         (routeName: string) => {
-            if (routeName === 'Settings') {
+            if (routeName === 'Settings' || routeName === 'Profile') {
                 setIsAddHabitModalVisible(true)
                 navigation.navigate('Main', { screen: 'Habits' })
                 return
@@ -69,83 +71,100 @@ export const AppNavigator = ({
     )
 
     return (
-        <Tab.Navigator
-            tabBar={renderBottomBar}
-            screenOptions={{ headerShown: false }}
+        <ProfileNavigationContext.Provider
+            value={() => navigation.navigate('Main', { screen: 'Profile' })}
         >
-            <Tab.Screen name="Habits">
-                {({ route }) => (
-                    <HabitsDashboardScreen
-                        currentUser={currentUser}
-                        totalAccessDays={totalAccessDays}
-                        initialWeekDay={route.params?.weekDay}
-                        isAddHabitModalVisible={isAddHabitModalVisible}
-                        onMenuPress={() => navigation.openDrawer()}
-                        onOpenAddHabitModal={openAddHabitModal}
-                        onCloseAddHabitModal={closeAddHabitModal}
-                        onAnalyzeSchedule={habitId =>
-                            navigation.navigate('AskTheStars', {
-                                habitId,
-                                mode: undefined,
-                            })
-                        }
-                        onWeeklyLoadAnalysis={() =>
-                            navigation.navigate('AskTheStars', {
-                                habitId: undefined,
-                                mode: 'weeklyLoad',
-                            })
-                        }
-                    />
-                )}
-            </Tab.Screen>
-            <Tab.Screen name="Schedule">
-                {() => (
-                    <ScheduleScreen
-                        currentUser={currentUser}
-                        totalAccessDays={totalAccessDays}
-                        isAddItemModalVisible={isAddScheduleItemModalVisible}
-                        onMenuPress={() => navigation.openDrawer()}
-                        onCloseAddItemModal={() =>
-                            setIsAddScheduleItemModalVisible(false)
-                        }
-                    />
-                )}
-            </Tab.Screen>
-            <Tab.Screen name="Reminders">
-                {() => (
-                    <RemindersScreen
-                        currentUser={currentUser}
-                        totalAccessDays={totalAccessDays}
-                        isAddEventModalVisible={isAddReminderEventModalVisible}
-                        onMenuPress={() => navigation.openDrawer()}
-                        onCloseAddEventModal={() =>
-                            setIsAddReminderEventModalVisible(false)
-                        }
-                    />
-                )}
-            </Tab.Screen>
-            <Tab.Screen name="Todo">
-                {() => (
-                    <TodoScreen
-                        currentUser={currentUser}
-                        totalAccessDays={totalAccessDays}
-                        isAddTaskModalVisible={isAddTodoTaskModalVisible}
-                        onMenuPress={() => navigation.openDrawer()}
-                        onCloseAddTaskModal={() =>
-                            setIsAddTodoTaskModalVisible(false)
-                        }
-                    />
-                )}
-            </Tab.Screen>
-            <Tab.Screen name="Settings">
-                {() => (
-                    <SettingsScreen
-                        currentUser={currentUser}
-                        onMenuPress={() => navigation.openDrawer()}
-                        totalAccessDays={totalAccessDays}
-                    />
-                )}
-            </Tab.Screen>
-        </Tab.Navigator>
+            <Tab.Navigator
+                tabBar={renderBottomBar}
+                screenOptions={{ headerShown: false }}
+            >
+                <Tab.Screen name="Habits">
+                    {({ route }) => (
+                        <HabitsDashboardScreen
+                            currentUser={currentUser}
+                            totalAccessDays={totalAccessDays}
+                            initialWeekDay={route.params?.weekDay}
+                            isAddHabitModalVisible={isAddHabitModalVisible}
+                            onMenuPress={() => navigation.openDrawer()}
+                            onOpenAddHabitModal={openAddHabitModal}
+                            onCloseAddHabitModal={closeAddHabitModal}
+                            onAnalyzeSchedule={habitId =>
+                                navigation.navigate('AskTheStars', {
+                                    habitId,
+                                    mode: undefined,
+                                })
+                            }
+                            onWeeklyLoadAnalysis={() =>
+                                navigation.navigate('AskTheStars', {
+                                    habitId: undefined,
+                                    mode: 'weeklyLoad',
+                                })
+                            }
+                        />
+                    )}
+                </Tab.Screen>
+                <Tab.Screen name="Schedule">
+                    {() => (
+                        <ScheduleScreen
+                            currentUser={currentUser}
+                            totalAccessDays={totalAccessDays}
+                            isAddItemModalVisible={
+                                isAddScheduleItemModalVisible
+                            }
+                            onMenuPress={() => navigation.openDrawer()}
+                            onCloseAddItemModal={() =>
+                                setIsAddScheduleItemModalVisible(false)
+                            }
+                        />
+                    )}
+                </Tab.Screen>
+                <Tab.Screen name="Reminders">
+                    {() => (
+                        <RemindersScreen
+                            currentUser={currentUser}
+                            totalAccessDays={totalAccessDays}
+                            isAddEventModalVisible={
+                                isAddReminderEventModalVisible
+                            }
+                            onMenuPress={() => navigation.openDrawer()}
+                            onCloseAddEventModal={() =>
+                                setIsAddReminderEventModalVisible(false)
+                            }
+                        />
+                    )}
+                </Tab.Screen>
+                <Tab.Screen name="Todo">
+                    {() => (
+                        <TodoScreen
+                            currentUser={currentUser}
+                            totalAccessDays={totalAccessDays}
+                            isAddTaskModalVisible={isAddTodoTaskModalVisible}
+                            onMenuPress={() => navigation.openDrawer()}
+                            onCloseAddTaskModal={() =>
+                                setIsAddTodoTaskModalVisible(false)
+                            }
+                        />
+                    )}
+                </Tab.Screen>
+                <Tab.Screen name="Settings">
+                    {() => (
+                        <SettingsScreen
+                            currentUser={currentUser}
+                            onMenuPress={() => navigation.openDrawer()}
+                            totalAccessDays={totalAccessDays}
+                        />
+                    )}
+                </Tab.Screen>
+                <Tab.Screen name="Profile">
+                    {() => (
+                        <ProfileScreen
+                            currentUser={currentUser}
+                            onMenuPress={() => navigation.openDrawer()}
+                            totalAccessDays={totalAccessDays}
+                        />
+                    )}
+                </Tab.Screen>
+            </Tab.Navigator>
+        </ProfileNavigationContext.Provider>
     )
 }

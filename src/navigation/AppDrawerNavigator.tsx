@@ -16,6 +16,7 @@ import type { RootParamList } from './types'
 import { useDailyAccess } from './useDailyAccess'
 import { startLocalReminderManager } from '../notifications/localNotifications'
 import { useTranslation } from '../localization/useTranslation'
+import { ProfileNavigationContext } from '../components/TopBar/ProfileNavigationContext'
 
 type AppDrawerNavigatorProps = {
     currentUser: User
@@ -120,31 +121,39 @@ export const AppDrawerNavigator = ({
                 ) : null}
                 <Drawer.Screen name="AskTheStars">
                     {({ navigation, route }) => (
-                        <AskTheStarsScreen
-                            currentUser={currentUser}
-                            initialHabitId={route.params?.habitId}
-                            isWeeklyLoadAnalysis={
-                                route.params?.mode === 'weeklyLoad'
+                        <ProfileNavigationContext.Provider
+                            value={() =>
+                                navigation.navigate('Main', {
+                                    screen: 'Profile',
+                                })
                             }
-                            onClose={() => {
-                                if (navigation.canGoBack()) {
-                                    navigation.goBack()
-                                    return
+                        >
+                            <AskTheStarsScreen
+                                currentUser={currentUser}
+                                initialHabitId={route.params?.habitId}
+                                isWeeklyLoadAnalysis={
+                                    route.params?.mode === 'weeklyLoad'
                                 }
+                                onClose={() => {
+                                    if (navigation.canGoBack()) {
+                                        navigation.goBack()
+                                        return
+                                    }
 
-                                navigation.navigate('Main', {
-                                    screen: 'Habits',
-                                })
-                            }}
-                            onMenuPress={() => navigation.openDrawer()}
-                            onScheduleAccepted={weekDay =>
-                                navigation.navigate('Main', {
-                                    screen: 'Habits',
-                                    params: { weekDay },
-                                })
-                            }
-                            totalAccessDays={access.totalAccessDays}
-                        />
+                                    navigation.navigate('Main', {
+                                        screen: 'Habits',
+                                    })
+                                }}
+                                onMenuPress={() => navigation.openDrawer()}
+                                onScheduleAccepted={weekDay =>
+                                    navigation.navigate('Main', {
+                                        screen: 'Habits',
+                                        params: { weekDay },
+                                    })
+                                }
+                                totalAccessDays={access.totalAccessDays}
+                            />
+                        </ProfileNavigationContext.Provider>
                     )}
                 </Drawer.Screen>
             </Drawer.Navigator>

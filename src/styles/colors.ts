@@ -25,6 +25,7 @@ export const colors = {
     priorityHigh: '#E66B74',
     priorityFallback: '#9D9BAA',
     success: '#79D99B',
+    profileHabits: '#1DD5C5',
     warning: '#F2C94C',
     danger: '#F2779A',
     dayCount: '#E21E2A',

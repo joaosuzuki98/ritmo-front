@@ -1,0 +1,180 @@
+import { useState } from 'react'
+import { Pressable, ScrollView, Text, View } from 'react-native'
+import {
+    Fire,
+    Lightning,
+    PencilSimple,
+    Stack,
+    Trophy,
+} from 'phosphor-react-native'
+
+import MoonMascot from '../../assets/images/mascot/moon/default-mascot.svg'
+import { FormActionButton } from '../../components/FormActionButton'
+import { ScreenLayout } from '../../components/ScreenLayout'
+import { ScreenSubtitle } from '../../components/ScreenSubtitle'
+import type { User } from '../../database'
+import { useTranslation } from '../../localization/useTranslation'
+import { colors } from '../../styles/colors'
+import { FriendRow } from './components/FriendRow'
+import { FriendsModal } from './components/FriendsModal'
+import { profileFriends } from './profileMock'
+import { profileScreenStyles as styles } from './ProfileScreen.styles'
+
+type ProfileScreenProps = {
+    currentUser: User
+    totalAccessDays: number
+    onMenuPress: () => void
+}
+
+export const ProfileScreen = ({
+    currentUser,
+    totalAccessDays,
+    onMenuPress,
+}: ProfileScreenProps) => {
+    const { t } = useTranslation()
+    const [isFriendsVisible, setIsFriendsVisible] = useState(false)
+    const counts = [
+        { label: 'Habits', value: 10 },
+        { label: 'TODOs', value: 10 },
+        { label: 'Events', value: 10 },
+        { label: 'Tasks', value: 10 },
+        { label: 'Friends', value: profileFriends.length },
+    ]
+    const overview = [
+        {
+            label: 'Days streak',
+            value: '300',
+            icon: <Fire color={colors.dayCount} size={28} weight="fill" />,
+        },
+        {
+            label: 'League',
+            value: t('Diamond'),
+            icon: <Trophy color={colors.warning} size={28} weight="fill" />,
+        },
+        {
+            label: 'Habits completed',
+            value: '531',
+            icon: (
+                <Stack color={colors.profileHabits} size={28} weight="fill" />
+            ),
+        },
+        {
+            label: 'Total XP',
+            value: '14000',
+            icon: <Lightning color={colors.accent} size={28} weight="fill" />,
+        },
+    ]
+
+    return (
+        <ScreenLayout
+            onMenuPress={onMenuPress}
+            onProfilePress={() => undefined}
+            subtitle={
+                <ScreenSubtitle>{t('Your personal space')}</ScreenSubtitle>
+            }
+            title={t('Profile')}
+            totalAccessDays={totalAccessDays}
+            totalPoints={currentUser.totalPoints}
+            userName={currentUser.name}
+        >
+            <ScrollView
+                contentContainerStyle={styles.content}
+                showsVerticalScrollIndicator={false}
+            >
+                <View style={styles.identity}>
+                    <View style={styles.avatarContainer}>
+                        <MoonMascot width={140} height={140} />
+                        <View style={styles.badge}>
+                            <Text style={styles.badgeText}>John</Text>
+                        </View>
+                    </View>
+                    <Text style={styles.name}>Teste da Silva</Text>
+                    <View style={styles.handleRow}>
+                        <Text style={styles.handle}>@testedasilva</Text>
+                        <PencilSimple
+                            color={colors.onboardingPurple}
+                            size={18}
+                        />
+                    </View>
+                </View>
+
+                <View style={styles.counts}>
+                    {counts.map(count => (
+                        <View key={count.label} style={styles.count}>
+                            <Text style={styles.countValue}>{count.value}</Text>
+                            <Text
+                                adjustsFontSizeToFit
+                                numberOfLines={1}
+                                style={styles.countLabel}
+                            >
+                                {t(count.label)}
+                            </Text>
+                        </View>
+                    ))}
+                </View>
+
+                <View style={styles.actions}>
+                    <FormActionButton
+                        containerStyle={styles.action}
+                        disabled
+                        onPress={() => undefined}
+                        surfaceStyle={styles.outlineButton}
+                        title={t('View statistics')}
+                    />
+                    <FormActionButton
+                        containerStyle={styles.action}
+                        disabled
+                        onPress={() => undefined}
+                        title={t('Add a friend')}
+                    />
+                </View>
+
+                <Text style={styles.sectionTitle}>{t('Overview')}</Text>
+                <View style={styles.overview}>
+                    {overview.map(item => (
+                        <View key={item.label} style={styles.overviewItem}>
+                            {item.icon}
+                            <View style={styles.overviewText}>
+                                <Text
+                                    numberOfLines={1}
+                                    adjustsFontSizeToFit
+                                    style={styles.overviewValue}
+                                >
+                                    {item.value}
+                                </Text>
+                                <Text style={styles.overviewLabel}>
+                                    {t(item.label)}
+                                </Text>
+                            </View>
+                        </View>
+                    ))}
+                </View>
+
+                <View style={styles.sectionHeader}>
+                    <Text style={styles.sectionTitle}>{t('Friends')}</Text>
+                    <Pressable
+                        accessibilityLabel={`${t('Friends')}: ${t('View all')}`}
+                        accessibilityRole="button"
+                        onPress={() => setIsFriendsVisible(true)}
+                        style={styles.viewAll}
+                    >
+                        <Text style={styles.link}>{t('View all')}</Text>
+                    </Pressable>
+                </View>
+                {profileFriends.slice(0, 5).map(friend => (
+                    <FriendRow friend={friend} key={friend.id} />
+                ))}
+
+                <View style={styles.sectionHeader}>
+                    <Text style={styles.sectionTitle}>{t('Achievements')}</Text>
+                    <Text style={styles.link}>{t('View all')}</Text>
+                </View>
+                <Text style={styles.comingSoon}>{t('Coming soon')}</Text>
+            </ScrollView>
+            <FriendsModal
+                isVisible={isFriendsVisible}
+                onClose={() => setIsFriendsVisible(false)}
+            />
+        </ScreenLayout>
+    )
+}

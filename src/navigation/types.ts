@@ -7,6 +7,7 @@ export type AppTabParamList = {
     Reminders: undefined
     Todo: undefined
     Settings: undefined
+    Profile: undefined
 }
 
 export type RootParamList = {

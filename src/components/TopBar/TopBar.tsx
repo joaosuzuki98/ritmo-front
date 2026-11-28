@@ -1,3 +1,4 @@
+import { useContext } from 'react'
 import { Pressable, Text, View, useWindowDimensions } from 'react-native'
 import { Fire, Lightning, List } from 'phosphor-react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -6,6 +7,7 @@ import UserMascot from '../../assets/images/mascot/moon/default-mascot.svg'
 import { topBarStyles } from './TopBar.styles'
 import { getResponsiveScale } from '../../styles/responsive'
 import { useTranslation } from '../../localization/useTranslation'
+import { ProfileNavigationContext } from './ProfileNavigationContext'
 
 export type TopBarProps = {
     userName: string
@@ -25,6 +27,7 @@ export const TopBar = ({
     const { width } = useWindowDimensions()
     const { top } = useSafeAreaInsets()
     const { t } = useTranslation()
+    const openProfile = useContext(ProfileNavigationContext)
     const scale = getResponsiveScale(width)
 
     return (
@@ -42,7 +45,7 @@ export const TopBar = ({
             <Pressable
                 accessibilityLabel={t('Open user profile')}
                 accessibilityRole="button"
-                onPress={onProfilePress}
+                onPress={openProfile ?? onProfilePress}
                 style={[
                     topBarStyles.profile,
                     {

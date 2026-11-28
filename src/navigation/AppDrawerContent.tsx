@@ -53,9 +53,9 @@ const menuItems: MenuItem[] = [
     },
     {
         label: 'Profile',
-        route: null,
+        route: 'Profile',
         icon: 'profile',
-        isAvailable: false,
+        isAvailable: true,
     },
     {
         label: 'Leaderboard',
