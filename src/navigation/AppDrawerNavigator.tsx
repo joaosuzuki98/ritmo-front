@@ -9,6 +9,7 @@ import type { User } from '../database'
 import { StartYourDayScreen } from '../screens/StartYourDay/StartYourDayScreen'
 import { AskTheStarsScreen } from '../screens/AskTheStars/AskTheStarsScreen'
 import { LeaderboardScreen } from '../screens/Leaderboard/LeaderboardScreen'
+import { ShopScreen } from '../screens/Shop/ShopScreen'
 import { colors } from '../styles/colors'
 import { AppDrawerContent } from './AppDrawerContent'
 import { AppDrawerLogoutContext } from './AppDrawerLogoutContext'
@@ -168,6 +169,27 @@ export const AppDrawerNavigator = ({
                 <Drawer.Screen name="Leaderboard">
                     {({ navigation }) => (
                         <LeaderboardScreen
+                            currentUser={currentUser}
+                            totalAccessDays={access.totalAccessDays}
+                            onMenuPress={() => navigation.openDrawer()}
+                            onProfilePress={() =>
+                                navigation.navigate('Main', {
+                                    screen: 'Profile',
+                                })
+                            }
+                            onBack={() => {
+                                if (navigation.canGoBack()) navigation.goBack()
+                                else
+                                    navigation.navigate('Main', {
+                                        screen: 'Habits',
+                                    })
+                            }}
+                        />
+                    )}
+                </Drawer.Screen>
+                <Drawer.Screen name="Shop">
+                    {({ navigation }) => (
+                        <ShopScreen
                             currentUser={currentUser}
                             totalAccessDays={access.totalAccessDays}
                             onMenuPress={() => navigation.openDrawer()}

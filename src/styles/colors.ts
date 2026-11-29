@@ -44,4 +44,8 @@ export const colors = {
     leaderboardSilverBorder: '#DADDD0',
     leaderboardBronze: '#9F722A',
     leaderboardBronzeBorder: '#DBA34E',
+    shopDust: '#4FF0D0',
+    shopVenus: '#B68A48',
+    shopMars: '#A43830',
+    shopSun: '#A58A88',
 } as const

@@ -144,6 +144,25 @@ const portuguese: Record<string, string> = {
     'Ask the Stars': 'Consulte os astros',
     Statistics: 'Estatísticas',
     Shop: 'Loja',
+    Mascots: 'Mascotes',
+    Plans: 'Planos',
+    'Redeem code': 'Resgatar código',
+    'Enter a code': 'Digite um código',
+    Redeem: 'Resgatar',
+    'Buy now': 'Comprar agora',
+    'Cosmic dust balance': 'Saldo de poeira cósmica',
+    'Cosmic dust bundle': 'Pacote de poeira cósmica',
+    'Ritmo Plus plan': 'Plano Ritmo Plus',
+    'Select {{name}}': 'Selecionar {{name}}',
+    'Shop preview': 'Prévia da loja',
+    'Purchases and code redemption are not available yet.':
+        'Compras e resgate de códigos ainda não estão disponíveis.',
+    'A graceful companion to brighten your journey.':
+        'Uma companhia elegante para iluminar sua jornada.',
+    'A bold companion to keep you moving forward.':
+        'Uma companhia corajosa para seguir em frente.',
+    'A radiant companion to bring sunshine to your day.':
+        'Uma companhia radiante para iluminar seu dia.',
     Logout: 'Sair',
     'Open user profile': 'Abrir perfil do usuário',
     'Open menu': 'Abrir menu',

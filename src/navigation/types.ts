@@ -16,5 +16,6 @@ export type RootParamList = {
     StartYourDay: undefined
     AskTheStars: { habitId?: string; mode?: 'weeklyLoad' } | undefined
     Leaderboard: undefined
+    Shop: undefined
     UserProfile: { user: Friend }
 }

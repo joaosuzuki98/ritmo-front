@@ -103,6 +103,20 @@ describe('AppDrawerContent', () => {
         ).toBe(true)
     })
 
+    it('opens the shop and marks it selected', () => {
+        renderDrawer('Main', 'Habits')
+        const shop = renderer.root.findByProps({ accessibilityLabel: 'Shop' })
+        expect(shop.props.accessibilityState.disabled).toBe(false)
+        act(() => shop.props.onPress())
+        expect(navigation.navigate).toHaveBeenCalledWith('Shop')
+        act(() => renderer.unmount())
+        renderDrawer('Shop', 'Habits')
+        expect(
+            renderer.root.findByProps({ accessibilityLabel: 'Shop' }).props
+                .accessibilityState.selected,
+        ).toBe(true)
+    })
+
     it('refreshes the active leaderboard when selected again', () => {
         const refetch = jest.spyOn(queryClient, 'refetchQueries')
         renderDrawer('Leaderboard', 'Habits')
