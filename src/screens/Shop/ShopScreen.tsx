@@ -90,6 +90,7 @@ export const ShopScreen = ({
     const { t } = useTranslation()
     const { bottom } = useSafeAreaInsets()
     const [selectedIndex, setSelectedIndex] = useState(1)
+    const [displayIndex, setDisplayIndex] = useState(1)
     const [code, setCode] = useState('')
     const [viewportWidth, setViewportWidth] = useState(0)
     const carouselProgress = useRef(new Animated.Value(1)).current
@@ -99,12 +100,13 @@ export const ShopScreen = ({
     const carouselStep = bannerWidth * 0.375
     const selected =
         mascots[
-            ((selectedIndex % mascots.length) + mascots.length) % mascots.length
+            ((displayIndex % mascots.length) + mascots.length) % mascots.length
         ]
     const handleCarouselMove = useCallback(
         (direction: -1 | 0 | 1) => {
             if (isCarouselAnimating.current) return
             isCarouselAnimating.current = true
+            setDisplayIndex(selectedIndex + direction)
             Animated.timing(carouselProgress, {
                 toValue: selectedIndex + direction,
                 duration: carouselDuration,
@@ -112,6 +114,7 @@ export const ShopScreen = ({
                 useNativeDriver: true,
             }).start(({ finished }) => {
                 if (finished) setSelectedIndex(selectedIndex + direction)
+                else setDisplayIndex(selectedIndex)
                 isCarouselAnimating.current = false
             })
         },
@@ -133,6 +136,10 @@ export const ShopScreen = ({
                         Math.min(1, -gesture.dx / carouselStep),
                     )
                     carouselProgress.setValue(selectedIndex + offset)
+                    setDisplayIndex(
+                        selectedIndex +
+                            (offset >= 0.5 ? 1 : offset <= -0.5 ? -1 : 0),
+                    )
                 },
                 onPanResponderRelease: (_, gesture) => {
                     const shouldChange =

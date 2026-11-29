@@ -76,6 +76,11 @@ describe('ShopScreen', () => {
             expect.objectContaining({ toValue: 0, useNativeDriver: true }),
         )
         expect(
+            renderer.root.findByProps({
+                children: 'A bold companion to keep you moving forward.',
+            }),
+        ).toBeTruthy()
+        expect(
             renderer.root.findByProps({ accessibilityLabel: 'Select Venus' })
                 .props.accessibilityState.selected,
         ).toBe(true)
@@ -155,6 +160,11 @@ describe('ShopScreen', () => {
         expect(setValue).toHaveBeenCalledWith(1.5)
         expect(setValue).toHaveBeenCalledWith(0.5)
         expect(setValue).toHaveBeenCalledWith(2)
+        expect(
+            renderer.root.findByProps({
+                children: 'A radiant companion to bring sunshine to your day.',
+            }),
+        ).toBeTruthy()
         act(() => {
             config.onPanResponderRelease?.(event, {
                 ...horizontal,
@@ -165,6 +175,11 @@ describe('ShopScreen', () => {
             expect.anything(),
             expect.objectContaining({ toValue: 1 }),
         )
+        expect(
+            renderer.root.findByProps({
+                children: 'A graceful companion to brighten your journey.',
+            }),
+        ).toBeTruthy()
         act(() => finishAnimation?.({ finished: true }))
         act(() => {
             config.onPanResponderTerminate?.(event, horizontal)
