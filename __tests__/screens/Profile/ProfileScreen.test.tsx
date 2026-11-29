@@ -9,10 +9,14 @@ import { FriendsModal } from '../../../src/screens/Profile/components/FriendsMod
 import { FriendRow } from '../../../src/screens/Profile/components/FriendRow'
 import { colors } from '../../../src/styles/colors'
 import { ProfileScreen } from '../../../src/screens/Profile/ProfileScreen'
+import { EditMascotModal } from '../../../src/screens/Profile/components/EditMascotModal'
+import { FormTextInput } from '../../../src/components/FormTextInput'
+import { FormActionButton as MascotSaveButton } from '../../../src/components/FormActionButton'
 
 jest.mock('phosphor-react-native', () => {
     const { View } = require('react-native')
     return {
+        ArrowsClockwise: View,
         Fire: View,
         Lightning: View,
         MagnifyingGlass: View,
@@ -94,6 +98,63 @@ describe('ProfileScreen', () => {
 
     afterEach(() => {
         act(() => renderer?.unmount())
+    })
+
+    it('lets the user equip only owned mascots', async () => {
+        const user = observableUser({
+            name: 'User',
+            totalPoints: 27,
+            mascotType: 'moon',
+            ownedMascotsSnapshot: '["mars"]',
+        })
+        Object.assign(user, {
+            database: { write: async (fn: () => Promise<void>) => fn() },
+            update: async (change: (record: User) => void) => {
+                change(user)
+                return user
+            },
+        })
+        act(() => {
+            renderer = create(
+                <ProfileScreen
+                    currentUser={user}
+                    onMenuPress={jest.fn()}
+                    onOpenUserProfile={jest.fn()}
+                    totalAccessDays={7}
+                />,
+            )
+        })
+        expect(renderer.root.findAllByType(EditMascotModal)).toHaveLength(0)
+        act(() => {
+            renderer.root
+                .findByProps({ accessibilityLabel: 'Edit mascot' })
+                .props.onPress()
+        })
+        expect(
+            renderer.root.findAllByProps({
+                accessibilityLabel: 'Equip mascot: venus',
+            }),
+        ).toHaveLength(0)
+        act(() => {
+            renderer.root
+                .findByProps({ accessibilityLabel: 'Equip mascot: mars' })
+                .props.onPress()
+        })
+        expect(user.mascotType).toBe('moon')
+        act(() => {
+            renderer.root
+                .findByType(EditMascotModal)
+                .findByType(FormTextInput)
+                .props.onChangeText('  Astro  ')
+        })
+        await act(async () => {
+            await renderer.root
+                .findByType(EditMascotModal)
+                .findByType(MascotSaveButton)
+                .props.onPress()
+        })
+        expect(user.mascotType).toBe('mars')
+        expect(user.mascotName).toBe('Astro')
     })
 
     it('opens the friends list from the profile', () => {

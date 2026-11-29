@@ -11,7 +11,7 @@ import {
 import { Fire, Lightning, List } from 'phosphor-react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
-import UserMascot from '../../assets/images/mascot/moon/default-mascot.svg'
+import { CurrentMascotContext, Mascot } from '../Mascot'
 import { topBarStyles } from './TopBar.styles'
 import { getResponsiveScale } from '../../styles/responsive'
 import { useTranslation } from '../../localization/useTranslation'
@@ -36,6 +36,7 @@ export const TopBar = ({
     const { top } = useSafeAreaInsets()
     const { t } = useTranslation()
     const openProfile = useContext(ProfileNavigationContext)
+    const mascotType = useContext(CurrentMascotContext)
     const scale = getResponsiveScale(width)
     const previousPoints = useRef(totalPoints)
     const progress = useRef(new Animated.Value(1)).current
@@ -126,7 +127,11 @@ export const TopBar = ({
                     },
                 ]}
             >
-                <UserMascot height={56 * scale} width={56 * scale} />
+                <Mascot
+                    type={mascotType}
+                    height={56 * scale}
+                    width={56 * scale}
+                />
             </Pressable>
             <View style={[topBarStyles.identity, { marginLeft: 12 * scale }]}>
                 <Text

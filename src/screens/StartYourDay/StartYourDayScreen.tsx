@@ -131,7 +131,15 @@ export const StartYourDayScreen = ({
                         autoPlay
                         loop
                         resizeMode="contain"
-                        source={require('../../assets/animations/moon/moon-idle-2.json')}
+                        source={
+                            currentUser.mascotType === 'mars'
+                                ? require('../../assets/animations/mars/mars-idle.json')
+                                : currentUser.mascotType === 'venus'
+                                ? require('../../assets/animations/venus/venus-idle.json')
+                                : currentUser.mascotType === 'sun'
+                                ? require('../../assets/animations/sun/sun-idle.json')
+                                : require('../../assets/animations/moon/moon-idle-2.json')
+                        }
                         style={{ height: moonHeight, width: moonWidth }}
                         testID="start-your-day-moon"
                     />

@@ -2,7 +2,9 @@ import {
     Alert,
     Animated,
     Image,
+    KeyboardAvoidingView,
     PanResponder,
+    Platform,
     ScrollView,
     StyleSheet,
 } from 'react-native'
@@ -17,11 +19,16 @@ import type { User } from '../../../src/database'
 import { useLanguageStore } from '../../../src/localization/useLanguageStore'
 import { ShopScreen } from '../../../src/screens/Shop/ShopScreen'
 
+const mockMutateAsync = jest.fn()
+
 jest.mock('../../../src/components/TopBar', () => ({
     TopBar: () => null,
 }))
 jest.mock('../../../src/components/StarBackground', () => ({
     StarBackground: () => null,
+}))
+jest.mock('../../../src/queries/useShopMutation', () => ({
+    useShopMutation: () => ({ isPending: false, mutateAsync: mockMutateAsync }),
 }))
 
 describe('ShopScreen', () => {
@@ -29,6 +36,7 @@ describe('ShopScreen', () => {
     const onBack = jest.fn()
 
     beforeEach(() => {
+        mockMutateAsync.mockReset().mockResolvedValue(undefined)
         useLanguageStore.setState({ language: 'en' })
         act(() => {
             renderer = create(
@@ -41,6 +49,54 @@ describe('ShopScreen', () => {
                 />,
             )
         })
+    })
+
+    it('submits the selected mascot to the shop operation', async () => {
+        jest.spyOn(Alert, 'alert')
+        await act(async () => {
+            renderer.root
+                .findByProps({ accessibilityLabel: 'Buy now' })
+                .props.onPress()
+        })
+        expect(mockMutateAsync).toHaveBeenCalledWith({
+            type: 'purchase',
+            value: 'venus',
+        })
+    })
+
+    it('submits a normalized redeem code', async () => {
+        jest.spyOn(Alert, 'alert')
+        act(() => {
+            renderer.root
+                .findByProps({ accessibilityLabel: 'Redeem code' })
+                .props.onChangeText(' abc123 ')
+        })
+        await act(async () => {
+            renderer.root
+                .findByProps({ accessibilityLabel: 'Redeem' })
+                .props.onPress()
+        })
+        expect(mockMutateAsync).toHaveBeenCalledWith({
+            type: 'redeem',
+            value: 'ABC123',
+        })
+    })
+
+    it('keeps the redeem input connected to keyboard-aware scrolling', () => {
+        const scrollView = renderer.root.findByType(ScrollView)
+        const input = renderer.root.findByProps({
+            accessibilityLabel: 'Redeem code',
+        })
+        expect(
+            renderer.root.findByType(KeyboardAvoidingView).props.behavior,
+        ).toBe(Platform.OS === 'ios' ? 'padding' : 'height')
+        expect(
+            renderer.root.findByProps({ testID: 'shop-redeem-row' }).props
+                .collapsable,
+        ).toBe(false)
+        expect(input.props.onFocus).toBe(scrollView.props.onFocus)
+        expect(scrollView.props.onContentSizeChange).toBe(input.props.onFocus)
+        expect(scrollView.props.onScroll).toEqual(expect.any(Function))
     })
 
     afterEach(() => {
@@ -206,6 +262,60 @@ describe('ShopScreen', () => {
                 .props.onPress(),
         )
         expect(onBack).toHaveBeenCalled()
+    })
+
+    it('shows the synced balance instead of the mocked amount', () => {
+        expect(
+            renderer.root.findByProps({
+                accessibilityLabel: 'Cosmic dust balance: 0',
+            }),
+        ).toBeTruthy()
+        act(() => {
+            renderer.update(
+                <ShopScreen
+                    currentUser={
+                        {
+                            name: 'Ana',
+                            totalPoints: 27,
+                            cosmicDust: 750,
+                        } as User
+                    }
+                    totalAccessDays={7}
+                    onBack={onBack}
+                    onMenuPress={jest.fn()}
+                    onProfilePress={jest.fn()}
+                />,
+            )
+        })
+        expect(
+            renderer.root.findByProps({
+                accessibilityLabel: 'Cosmic dust balance: 750',
+            }),
+        ).toBeTruthy()
+    })
+
+    it('marks purchased mascots as owned and disables repurchase', () => {
+        act(() => {
+            renderer.update(
+                <ShopScreen
+                    currentUser={
+                        {
+                            name: 'Ana',
+                            totalPoints: 27,
+                            ownedMascotsSnapshot: '["venus"]',
+                        } as User
+                    }
+                    totalAccessDays={7}
+                    onBack={onBack}
+                    onMenuPress={jest.fn()}
+                    onProfilePress={jest.fn()}
+                />,
+            )
+        })
+        expect(
+            renderer.root.findByProps({ accessibilityLabel: 'Owned' }).props
+                .disabled,
+        ).toBe(true)
     })
 
     it('sizes both banners to the available width and updates on resize', () => {

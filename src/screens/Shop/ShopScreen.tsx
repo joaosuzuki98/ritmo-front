@@ -4,6 +4,7 @@ import {
     Animated,
     Easing,
     Image,
+    KeyboardAvoidingView,
     PanResponder,
     Platform,
     Pressable,
@@ -13,6 +14,7 @@ import {
     TextInput,
     View,
 } from 'react-native'
+import type { ComponentRef } from 'react'
 import type { LayoutChangeEvent } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
@@ -24,9 +26,12 @@ import { StarBackground } from '../../components/StarBackground'
 import { TopBar } from '../../components/TopBar'
 import type { User } from '../../database'
 import { useTranslation } from '../../localization/useTranslation'
+import { useFocusedInputScroll } from '../../hooks/useFocusedInputScroll'
+import { useShopMutation } from '../../queries/useShopMutation'
 import { colors } from '../../styles/colors'
 import { spacing } from '../../styles/spacing'
 import { typography } from '../../styles/typography'
+import { parseOwnedMascots } from '../../utils/ownedMascots'
 
 type ShopScreenProps = {
     currentUser: User
@@ -89,6 +94,10 @@ export const ShopScreen = ({
 }: ShopScreenProps) => {
     const { t } = useTranslation()
     const { bottom } = useSafeAreaInsets()
+    const redeemRowRef = useRef<ComponentRef<typeof View>>(null)
+    const { scrollRef, ensureFocusedInputVisible, handleScroll } =
+        useFocusedInputScroll(redeemRowRef)
+    const shopMutation = useShopMutation(currentUser.id)
     const [selectedIndex, setSelectedIndex] = useState(1)
     const [displayIndex, setDisplayIndex] = useState(1)
     const [code, setCode] = useState('')
@@ -102,6 +111,9 @@ export const ShopScreen = ({
         mascots[
             ((displayIndex % mascots.length) + mascots.length) % mascots.length
         ]
+    const isOwned = parseOwnedMascots(
+        currentUser.ownedMascotsSnapshot,
+    ).includes(selected.name.toLowerCase() as 'mars' | 'venus' | 'sun')
     const handleCarouselMove = useCallback(
         (direction: -1 | 0 | 1) => {
             if (isCarouselAnimating.current) return
@@ -160,8 +172,35 @@ export const ShopScreen = ({
             t('Shop preview'),
             t('Purchases and code redemption are not available yet.'),
         )
+    const handleShopOperation = async (
+        input: Parameters<typeof shopMutation.mutateAsync>[0],
+    ) => {
+        try {
+            await shopMutation.mutateAsync(input)
+            if (input.type === 'redeem') setCode('')
+            Alert.alert(t('Success'), t('Shop operation completed.'))
+        } catch (error) {
+            const errors: Record<string, string> = {
+                INSUFFICIENT_DUST: 'Not enough cosmic dust.',
+                MASCOT_ALREADY_OWNED: 'You already own this mascot.',
+                CODE_ALREADY_REDEEMED: 'You have already redeemed this code.',
+                INVALID_REDEEM_CODE: 'This code is invalid or unavailable.',
+            }
+            const message =
+                error instanceof Error && error.message === 'SHOP_SYNC_PENDING'
+                    ? 'The operation succeeded, but the balance could not be synced. Retry the same action.'
+                    : error instanceof Error &&
+                      error.message === 'SHOP_PENDING_OTHER'
+                    ? 'Retry your previous shop action before starting another.'
+                    : error instanceof Error && errors[error.message]
+                    ? errors[error.message]
+                    : 'Could not complete the shop action. Check your connection and try again.'
+            Alert.alert(t('Shop'), t(message))
+        }
+    }
     const handleLayout = (event: LayoutChangeEvent) => {
         setViewportWidth(event.nativeEvent.layout.width)
+        ensureFocusedInputVisible()
     }
 
     return (
@@ -184,235 +223,290 @@ export const ShopScreen = ({
                     <Text style={styles.backText}>{t('Back')}</Text>
                 </Pressable>
             </View>
-            <ScrollView
-                onLayout={handleLayout}
+            <KeyboardAvoidingView
+                behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
                 style={styles.scroll}
-                contentContainerStyle={[
-                    styles.content,
-                    { paddingBottom: bottom + spacing.xl },
-                ]}
-                keyboardShouldPersistTaps="handled"
-                showsVerticalScrollIndicator={false}
             >
-                <View style={styles.titleRow}>
-                    <Text style={styles.sectionTitle}>{t('Shop')}</Text>
-                    <View
-                        accessibilityLabel={`${t('Cosmic dust balance')}: 600`}
-                        style={styles.dustRow}
-                    >
-                        <CosmicDust width={24} height={24} />
-                        <Text style={styles.dustText}>600</Text>
-                    </View>
-                </View>
-                <Pressable
-                    accessibilityLabel={t('Cosmic dust bundle')}
-                    accessibilityRole="button"
-                    onPress={handlePreview}
+                <ScrollView
+                    ref={scrollRef}
+                    onLayout={handleLayout}
+                    onContentSizeChange={ensureFocusedInputVisible}
+                    onFocus={ensureFocusedInputVisible}
+                    onScroll={handleScroll}
+                    scrollEventThrottle={16}
+                    style={styles.scroll}
+                    contentContainerStyle={[
+                        styles.content,
+                        { paddingBottom: bottom + spacing.xl },
+                    ]}
+                    keyboardShouldPersistTaps="handled"
+                    showsVerticalScrollIndicator={false}
                 >
-                    <Image
-                        source={require('../../assets/images/ads/cosmic-dust-bundle-1.png')}
-                        resizeMode="contain"
+                    <View style={styles.titleRow}>
+                        <Text style={styles.sectionTitle}>{t('Shop')}</Text>
+                        <View
+                            accessibilityLabel={`${t('Cosmic dust balance')}: ${
+                                currentUser.cosmicDust ?? 0
+                            }`}
+                            style={styles.dustRow}
+                        >
+                            <CosmicDust width={24} height={24} />
+                            <Text style={styles.dustText}>
+                                {currentUser.cosmicDust ?? 0}
+                            </Text>
+                        </View>
+                    </View>
+                    <Pressable
+                        accessibilityLabel={t('Cosmic dust bundle')}
+                        accessibilityRole="button"
+                        onPress={handlePreview}
+                    >
+                        <Image
+                            source={require('../../assets/images/ads/cosmic-dust-bundle-1.png')}
+                            resizeMode="contain"
+                            style={[
+                                styles.bundle,
+                                {
+                                    width: bannerWidth,
+                                    height: bannerWidth * (960 / 1600),
+                                },
+                            ]}
+                        />
+                    </Pressable>
+
+                    <Text style={[styles.sectionTitle, styles.sectionSpacing]}>
+                        {t('Mascots')}
+                    </Text>
+                    <View
+                        style={[styles.carousel, { height: mascotSize }]}
+                        {...panResponder.panHandlers}
+                    >
+                        {carouselOffsets.map(offset => {
+                            const position = selectedIndex + offset
+                            const index =
+                                ((position % mascots.length) + mascots.length) %
+                                mascots.length
+                            const mascot = mascots[index]
+                            const Mascot = mascot.image
+                            const isSelected = offset === 0
+                            const isVisible = Math.abs(offset) <= 1
+                            const inputRange = [
+                                position - 2,
+                                position - 1,
+                                position,
+                                position + 1,
+                                position + 2,
+                            ]
+                            return (
+                                <Animated.View
+                                    key={position}
+                                    accessibilityElementsHidden={!isVisible}
+                                    importantForAccessibility={
+                                        isVisible
+                                            ? 'auto'
+                                            : 'no-hide-descendants'
+                                    }
+                                    pointerEvents={isVisible ? 'auto' : 'none'}
+                                    style={[
+                                        styles.mascotSlot,
+                                        isSelected && styles.selectedMascotSlot,
+                                        {
+                                            left:
+                                                (bannerWidth - mascotSize) / 2,
+                                            width: mascotSize,
+                                            height: mascotSize,
+                                            opacity:
+                                                carouselProgress.interpolate({
+                                                    inputRange,
+                                                    outputRange: [
+                                                        0, 1, 1, 1, 0,
+                                                    ],
+                                                    extrapolate: 'clamp',
+                                                }),
+                                            transform: [
+                                                {
+                                                    translateX:
+                                                        carouselProgress.interpolate(
+                                                            {
+                                                                inputRange,
+                                                                outputRange: [
+                                                                    carouselStep *
+                                                                        2,
+                                                                    carouselStep,
+                                                                    0,
+                                                                    -carouselStep,
+                                                                    -carouselStep *
+                                                                        2,
+                                                                ],
+                                                                extrapolate:
+                                                                    'clamp',
+                                                            },
+                                                        ),
+                                                },
+                                                {
+                                                    translateY:
+                                                        carouselProgress.interpolate(
+                                                            {
+                                                                inputRange,
+                                                                outputRange: [
+                                                                    mascotSize *
+                                                                        0.15,
+                                                                    mascotSize *
+                                                                        0.15,
+                                                                    0,
+                                                                    mascotSize *
+                                                                        0.15,
+                                                                    mascotSize *
+                                                                        0.15,
+                                                                ],
+                                                                extrapolate:
+                                                                    'clamp',
+                                                            },
+                                                        ),
+                                                },
+                                                {
+                                                    scale: carouselProgress.interpolate(
+                                                        {
+                                                            inputRange,
+                                                            outputRange: [
+                                                                0.7, 0.7, 1,
+                                                                0.7, 0.7,
+                                                            ],
+                                                            extrapolate:
+                                                                'clamp',
+                                                        },
+                                                    ),
+                                                },
+                                            ],
+                                        },
+                                    ]}
+                                >
+                                    <Pressable
+                                        accessibilityLabel={
+                                            isVisible
+                                                ? t('Select {{name}}', {
+                                                      name: mascot.name,
+                                                  })
+                                                : undefined
+                                        }
+                                        accessibilityRole="button"
+                                        accessibilityState={{
+                                            selected: isSelected,
+                                        }}
+                                        onPress={() => {
+                                            if (offset === -1 || offset === 1)
+                                                handleCarouselMove(offset)
+                                        }}
+                                        style={styles.mascotButton}
+                                    >
+                                        <Mascot width="100%" height="100%" />
+                                    </Pressable>
+                                </Animated.View>
+                            )
+                        })}
+                    </View>
+                    <Text
                         style={[
-                            styles.bundle,
+                            styles.mascotName,
                             {
-                                width: bannerWidth,
-                                height: bannerWidth * (960 / 1600),
+                                color: selected.color,
+                                fontFamily: selected.font,
                             },
                         ]}
-                    />
-                </Pressable>
-
-                <Text style={[styles.sectionTitle, styles.sectionSpacing]}>
-                    {t('Mascots')}
-                </Text>
-                <View
-                    style={[styles.carousel, { height: mascotSize }]}
-                    {...panResponder.panHandlers}
-                >
-                    {carouselOffsets.map(offset => {
-                        const position = selectedIndex + offset
-                        const index =
-                            ((position % mascots.length) + mascots.length) %
-                            mascots.length
-                        const mascot = mascots[index]
-                        const Mascot = mascot.image
-                        const isSelected = offset === 0
-                        const isVisible = Math.abs(offset) <= 1
-                        const inputRange = [
-                            position - 2,
-                            position - 1,
-                            position,
-                            position + 1,
-                            position + 2,
-                        ]
-                        return (
-                            <Animated.View
-                                key={position}
-                                accessibilityElementsHidden={!isVisible}
-                                importantForAccessibility={
-                                    isVisible ? 'auto' : 'no-hide-descendants'
-                                }
-                                pointerEvents={isVisible ? 'auto' : 'none'}
-                                style={[
-                                    styles.mascotSlot,
-                                    isSelected && styles.selectedMascotSlot,
-                                    {
-                                        left: (bannerWidth - mascotSize) / 2,
-                                        width: mascotSize,
-                                        height: mascotSize,
-                                        opacity: carouselProgress.interpolate({
-                                            inputRange,
-                                            outputRange: [0, 1, 1, 1, 0],
-                                            extrapolate: 'clamp',
-                                        }),
-                                        transform: [
-                                            {
-                                                translateX:
-                                                    carouselProgress.interpolate(
-                                                        {
-                                                            inputRange,
-                                                            outputRange: [
-                                                                carouselStep *
-                                                                    2,
-                                                                carouselStep,
-                                                                0,
-                                                                -carouselStep,
-                                                                -carouselStep *
-                                                                    2,
-                                                            ],
-                                                            extrapolate:
-                                                                'clamp',
-                                                        },
-                                                    ),
-                                            },
-                                            {
-                                                translateY:
-                                                    carouselProgress.interpolate(
-                                                        {
-                                                            inputRange,
-                                                            outputRange: [
-                                                                mascotSize *
-                                                                    0.15,
-                                                                mascotSize *
-                                                                    0.15,
-                                                                0,
-                                                                mascotSize *
-                                                                    0.15,
-                                                                mascotSize *
-                                                                    0.15,
-                                                            ],
-                                                            extrapolate:
-                                                                'clamp',
-                                                        },
-                                                    ),
-                                            },
-                                            {
-                                                scale: carouselProgress.interpolate(
-                                                    {
-                                                        inputRange,
-                                                        outputRange: [
-                                                            0.7, 0.7, 1, 0.7,
-                                                            0.7,
-                                                        ],
-                                                        extrapolate: 'clamp',
-                                                    },
-                                                ),
-                                            },
-                                        ],
-                                    },
-                                ]}
-                            >
-                                <Pressable
-                                    accessibilityLabel={
-                                        isVisible
-                                            ? t('Select {{name}}', {
-                                                  name: mascot.name,
-                                              })
-                                            : undefined
-                                    }
-                                    accessibilityRole="button"
-                                    accessibilityState={{
-                                        selected: isSelected,
-                                    }}
-                                    onPress={() => {
-                                        if (offset === -1 || offset === 1)
-                                            handleCarouselMove(offset)
-                                    }}
-                                    style={styles.mascotButton}
-                                >
-                                    <Mascot width="100%" height="100%" />
-                                </Pressable>
-                            </Animated.View>
-                        )
-                    })}
-                </View>
-                <Text
-                    style={[
-                        styles.mascotName,
-                        { color: selected.color, fontFamily: selected.font },
-                    ]}
-                >
-                    {selected.name}
-                </Text>
-                <Text style={[styles.description, { color: selected.color }]}>
-                    {t(selected.description)}
-                </Text>
-                <Pressable
-                    accessibilityRole="button"
-                    onPress={handlePreview}
-                    style={styles.buyButton}
-                >
-                    <Text style={styles.buyText}>{t('Buy now')} </Text>
-                    <CosmicDust width={24} height={24} />
-                    <Text style={styles.buyText}>{selected.price}</Text>
-                </Pressable>
-
-                <Text style={[styles.sectionTitle, styles.sectionSpacing]}>
-                    {t('Plans')}
-                </Text>
-                <Pressable
-                    accessibilityLabel={t('Ritmo Plus plan')}
-                    accessibilityRole="button"
-                    onPress={handlePreview}
-                    style={[styles.plan, { width: bannerWidth }]}
-                >
-                    <Image
-                        source={require('../../assets/images/ads/plan-card-1.png')}
-                        resizeMode="contain"
-                        style={{
-                            width:
-                                bannerWidth * (planImageWidth / planCardWidth),
-                            height:
-                                bannerWidth * (planImageHeight / planCardWidth),
-                            marginLeft:
-                                -bannerWidth * (planLeftInset / planCardWidth),
-                        }}
-                    />
-                </Pressable>
-
-                <Text style={[styles.sectionTitle, styles.sectionSpacing]}>
-                    {t('Redeem code')}
-                </Text>
-                <View style={styles.redeemRow}>
-                    <TextInput
-                        accessibilityLabel={t('Redeem code')}
-                        autoCapitalize="none"
-                        onChangeText={setCode}
-                        placeholder={t('Enter a code')}
-                        placeholderTextColor={colors.textMuted}
-                        style={styles.codeInput}
-                        value={code}
-                    />
-                    <Pressable
-                        accessibilityRole="button"
-                        disabled={!code.trim()}
-                        onPress={handlePreview}
-                        style={styles.redeemButton}
                     >
-                        <Text style={styles.backText}>{t('Redeem')}</Text>
+                        {selected.name}
+                    </Text>
+                    <Text
+                        style={[styles.description, { color: selected.color }]}
+                    >
+                        {t(selected.description)}
+                    </Text>
+                    <Pressable
+                        accessibilityLabel={t(isOwned ? 'Owned' : 'Buy now')}
+                        accessibilityRole="button"
+                        disabled={shopMutation.isPending || isOwned}
+                        onPress={() =>
+                            handleShopOperation({
+                                type: 'purchase',
+                                value: selected.name.toLowerCase() as
+                                    | 'mars'
+                                    | 'venus'
+                                    | 'sun',
+                            })
+                        }
+                        style={styles.buyButton}
+                    >
+                        <Text style={styles.buyText}>
+                            {t(isOwned ? 'Owned' : 'Buy now')}{' '}
+                        </Text>
+                        {!isOwned && <CosmicDust width={24} height={24} />}
+                        {!isOwned && (
+                            <Text style={styles.buyText}>{selected.price}</Text>
+                        )}
                     </Pressable>
-                </View>
-            </ScrollView>
+
+                    <Text style={[styles.sectionTitle, styles.sectionSpacing]}>
+                        {t('Plans')}
+                    </Text>
+                    <Pressable
+                        accessibilityLabel={t('Ritmo Plus plan')}
+                        accessibilityRole="button"
+                        onPress={handlePreview}
+                        style={[styles.plan, { width: bannerWidth }]}
+                    >
+                        <Image
+                            source={require('../../assets/images/ads/plan-card-1.png')}
+                            resizeMode="contain"
+                            style={{
+                                width:
+                                    bannerWidth *
+                                    (planImageWidth / planCardWidth),
+                                height:
+                                    bannerWidth *
+                                    (planImageHeight / planCardWidth),
+                                marginLeft:
+                                    -bannerWidth *
+                                    (planLeftInset / planCardWidth),
+                            }}
+                        />
+                    </Pressable>
+
+                    <Text style={[styles.sectionTitle, styles.sectionSpacing]}>
+                        {t('Redeem code')}
+                    </Text>
+                    <View
+                        ref={redeemRowRef}
+                        collapsable={false}
+                        testID="shop-redeem-row"
+                        style={styles.redeemRow}
+                    >
+                        <TextInput
+                            accessibilityLabel={t('Redeem code')}
+                            autoCapitalize="none"
+                            onChangeText={setCode}
+                            onFocus={ensureFocusedInputVisible}
+                            placeholder={t('Enter a code')}
+                            placeholderTextColor={colors.textMuted}
+                            style={styles.codeInput}
+                            value={code}
+                        />
+                        <Pressable
+                            accessibilityLabel={t('Redeem')}
+                            accessibilityRole="button"
+                            disabled={!code.trim() || shopMutation.isPending}
+                            onPress={() =>
+                                handleShopOperation({
+                                    type: 'redeem',
+                                    value: code.trim().toUpperCase(),
+                                })
+                            }
+                            style={styles.redeemButton}
+                        >
+                            <Text style={styles.backText}>{t('Redeem')}</Text>
+                        </Pressable>
+                    </View>
+                </ScrollView>
+            </KeyboardAvoidingView>
         </View>
     )
 }

@@ -150,11 +150,41 @@ const portuguese: Record<string, string> = {
     'Enter a code': 'Digite um código',
     Redeem: 'Resgatar',
     'Buy now': 'Comprar agora',
+    Owned: 'Adquirido',
+    'Your mascots': 'Seus mascotes',
+    'Equip mascot': 'Equipar mascote',
+    'Edit mascot': 'Editar mascote',
+    'Close edit mascot': 'Fechar edição do mascote',
+    'Mascot name must contain at most 30 characters.':
+        'O nome do mascote deve ter no máximo 30 caracteres.',
+    'This mascot is no longer available.':
+        'Este mascote não está mais disponível.',
+    'Mascot saved locally. It will sync when you reconnect.':
+        'Mascote salvo no aparelho. Ele será sincronizado quando você se reconectar.',
+    'Could not save mascot. Please try again.':
+        'Não foi possível salvar o mascote. Tente novamente.',
+    'Mascot saved': 'Mascote salvo',
+    'The mascot will sync when you reconnect.':
+        'O mascote será sincronizado quando você se reconectar.',
+    'Could not equip mascot.': 'Não foi possível equipar o mascote.',
     'Cosmic dust balance': 'Saldo de poeira cósmica',
     'Cosmic dust bundle': 'Pacote de poeira cósmica',
     'Ritmo Plus plan': 'Plano Ritmo Plus',
     'Select {{name}}': 'Selecionar {{name}}',
     'Shop preview': 'Prévia da loja',
+    Success: 'Sucesso',
+    'Shop operation completed.': 'Operação da loja concluída.',
+    'Not enough cosmic dust.': 'Poeira cósmica insuficiente.',
+    'You already own this mascot.': 'Você já possui este mascote.',
+    'You have already redeemed this code.': 'Você já resgatou este código.',
+    'This code is invalid or unavailable.':
+        'Este código é inválido ou está indisponível.',
+    'The operation succeeded, but the balance could not be synced. Retry the same action.':
+        'A operação foi concluída, mas o saldo não pôde ser sincronizado. Repita a mesma ação.',
+    'Retry your previous shop action before starting another.':
+        'Repita a ação anterior da loja antes de iniciar outra.',
+    'Could not complete the shop action. Check your connection and try again.':
+        'Não foi possível concluir a ação. Verifique sua conexão e tente novamente.',
     'Purchases and code redemption are not available yet.':
         'Compras e resgate de códigos ainda não estão disponíveis.',
     'A graceful companion to brighten your journey.':

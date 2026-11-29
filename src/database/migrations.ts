@@ -492,5 +492,37 @@ export const databaseMigrations = schemaMigrations({
                 },
             ],
         },
+        {
+            toVersion: 21,
+            steps: [
+                {
+                    type: 'add_columns',
+                    table: 'users',
+                    columns: [
+                        {
+                            name: 'cosmic_dust',
+                            type: 'number',
+                            isOptional: true,
+                        },
+                    ],
+                },
+            ],
+        },
+        {
+            toVersion: 22,
+            steps: [
+                {
+                    type: 'add_columns',
+                    table: 'users',
+                    columns: [
+                        {
+                            name: 'owned_mascots_snapshot',
+                            type: 'string',
+                            isOptional: true,
+                        },
+                    ],
+                },
+            ],
+        },
     ],
 })

@@ -10,6 +10,15 @@ export const profileScreenStyles = StyleSheet.create({
     content: { paddingHorizontal: spacing.lg, paddingBottom: spacing.xl },
     identity: { alignItems: 'center', paddingTop: spacing.lg },
     avatarContainer: { position: 'relative' },
+    mascotEditButton: {
+        alignItems: 'center',
+        justifyContent: 'center',
+        position: 'absolute',
+        bottom: 0,
+        right: -spacing.lg,
+        width: spacing.touchTarget,
+        height: spacing.touchTarget,
+    },
     badgeContainer: {
         alignItems: 'flex-start',
         position: 'absolute',

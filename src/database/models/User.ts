@@ -10,6 +10,8 @@ export class User extends Model {
     @field('mascot_type') mascotType?: string
     @field('email') email!: string
     @field('total_points') totalPoints!: number
+    @field('cosmic_dust') cosmicDust?: number
+    @field('owned_mascots_snapshot') ownedMascotsSnapshot?: string
     @field('level') level!: number
     @field('is_logged_in') isLoggedIn?: boolean
     @field('total_access_days') totalAccessDays?: number

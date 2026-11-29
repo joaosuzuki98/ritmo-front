@@ -20,6 +20,7 @@ import { startLocalReminderManager } from '../notifications/localNotifications'
 import { useTranslation } from '../localization/useTranslation'
 import { ProfileNavigationContext } from '../components/TopBar/ProfileNavigationContext'
 import { UserProfileFlow } from './UserProfileFlow'
+import { CurrentMascotContext } from '../components/Mascot'
 
 type AppDrawerNavigatorProps = {
     currentUser: User
@@ -86,161 +87,165 @@ export const AppDrawerNavigator = ({
     }
 
     return (
-        <AppDrawerLogoutContext.Provider value={onLogout}>
-            <Drawer.Navigator
-                key={access.date}
-                initialRouteName={
-                    access.shouldShowStart ? 'StartYourDay' : 'Main'
-                }
-                drawerContent={renderDrawerContent}
-                screenOptions={{
-                    drawerPosition: 'right',
-                    drawerStyle: {
-                        backgroundColor: colors.surface,
-                        width: 300,
-                    },
-                    drawerType: 'front',
-                    headerShown: false,
-                    overlayColor: 'rgba(0, 0, 0, 0.62)',
-                    sceneStyle: { backgroundColor: colors.background },
-                    swipeEdgeWidth: 48,
-                }}
-            >
-                <Drawer.Screen name="Main">
-                    {() => (
-                        <AppNavigator
-                            currentUser={currentUser}
-                            totalAccessDays={access.totalAccessDays}
-                        />
-                    )}
-                </Drawer.Screen>
-                {access.shouldShowStart ? (
-                    <Drawer.Screen
-                        name="StartYourDay"
-                        listeners={{ blur: finishStart }}
-                    >
-                        {({ navigation }) => (
-                            <StartYourDayScreen
+        <CurrentMascotContext.Provider value={currentUser.mascotType ?? null}>
+            <AppDrawerLogoutContext.Provider value={onLogout}>
+                <Drawer.Navigator
+                    key={access.date}
+                    initialRouteName={
+                        access.shouldShowStart ? 'StartYourDay' : 'Main'
+                    }
+                    drawerContent={renderDrawerContent}
+                    screenOptions={{
+                        drawerPosition: 'right',
+                        drawerStyle: {
+                            backgroundColor: colors.surface,
+                            width: 300,
+                        },
+                        drawerType: 'front',
+                        headerShown: false,
+                        overlayColor: 'rgba(0, 0, 0, 0.62)',
+                        sceneStyle: { backgroundColor: colors.background },
+                        swipeEdgeWidth: 48,
+                    }}
+                >
+                    <Drawer.Screen name="Main">
+                        {() => (
+                            <AppNavigator
                                 currentUser={currentUser}
-                                dayNumber={access.totalAccessDays}
-                                onMenuPress={() => navigation.openDrawer()}
-                                onContinue={finishStart}
+                                totalAccessDays={access.totalAccessDays}
                             />
                         )}
                     </Drawer.Screen>
-                ) : null}
-                <Drawer.Screen name="AskTheStars">
-                    {({ navigation, route }) => (
-                        <ProfileNavigationContext.Provider
-                            value={() =>
-                                navigation.navigate('Main', {
-                                    screen: 'Profile',
-                                })
-                            }
+                    {access.shouldShowStart ? (
+                        <Drawer.Screen
+                            name="StartYourDay"
+                            listeners={{ blur: finishStart }}
                         >
-                            <AskTheStarsScreen
-                                currentUser={currentUser}
-                                initialHabitId={route.params?.habitId}
-                                isWeeklyLoadAnalysis={
-                                    route.params?.mode === 'weeklyLoad'
-                                }
-                                onClose={() => {
-                                    if (navigation.canGoBack()) {
-                                        navigation.goBack()
-                                        return
-                                    }
-
-                                    navigation.navigate('Main', {
-                                        screen: 'Habits',
-                                    })
-                                }}
-                                onMenuPress={() => navigation.openDrawer()}
-                                onScheduleAccepted={weekDay =>
-                                    navigation.navigate('Main', {
-                                        screen: 'Habits',
-                                        params: { weekDay },
-                                    })
-                                }
-                                totalAccessDays={access.totalAccessDays}
-                            />
-                        </ProfileNavigationContext.Provider>
-                    )}
-                </Drawer.Screen>
-                <Drawer.Screen name="Leaderboard">
-                    {({ navigation }) => (
-                        <LeaderboardScreen
-                            currentUser={currentUser}
-                            totalAccessDays={access.totalAccessDays}
-                            onMenuPress={() => navigation.openDrawer()}
-                            onProfilePress={() =>
-                                navigation.navigate('Main', {
-                                    screen: 'Profile',
-                                })
-                            }
-                            onBack={() => {
-                                if (navigation.canGoBack()) navigation.goBack()
-                                else
-                                    navigation.navigate('Main', {
-                                        screen: 'Habits',
-                                    })
-                            }}
-                        />
-                    )}
-                </Drawer.Screen>
-                <Drawer.Screen name="Shop">
-                    {({ navigation }) => (
-                        <ShopScreen
-                            currentUser={currentUser}
-                            totalAccessDays={access.totalAccessDays}
-                            onMenuPress={() => navigation.openDrawer()}
-                            onProfilePress={() =>
-                                navigation.navigate('Main', {
-                                    screen: 'Profile',
-                                })
-                            }
-                            onBack={() => {
-                                if (navigation.canGoBack()) navigation.goBack()
-                                else
-                                    navigation.navigate('Main', {
-                                        screen: 'Habits',
-                                    })
-                            }}
-                        />
-                    )}
-                </Drawer.Screen>
-                <Drawer.Screen name="UserProfile">
-                    {({ navigation, route }) => (
-                        <ProfileNavigationContext.Provider
-                            value={() =>
-                                navigation.navigate('Main', {
-                                    screen: 'Profile',
-                                })
-                            }
-                        >
-                            <UserProfileFlow
-                                key={route.params.user.id}
-                                currentUser={currentUser}
-                                initialUser={route.params.user}
-                                totalAccessDays={access.totalAccessDays}
-                                onMenuPress={() => navigation.openDrawer()}
-                                onOpenOwnProfile={() =>
+                            {({ navigation }) => (
+                                <StartYourDayScreen
+                                    currentUser={currentUser}
+                                    dayNumber={access.totalAccessDays}
+                                    onMenuPress={() => navigation.openDrawer()}
+                                    onContinue={finishStart}
+                                />
+                            )}
+                        </Drawer.Screen>
+                    ) : null}
+                    <Drawer.Screen name="AskTheStars">
+                        {({ navigation, route }) => (
+                            <ProfileNavigationContext.Provider
+                                value={() =>
                                     navigation.navigate('Main', {
                                         screen: 'Profile',
                                     })
                                 }
-                                onClose={() => {
+                            >
+                                <AskTheStarsScreen
+                                    currentUser={currentUser}
+                                    initialHabitId={route.params?.habitId}
+                                    isWeeklyLoadAnalysis={
+                                        route.params?.mode === 'weeklyLoad'
+                                    }
+                                    onClose={() => {
+                                        if (navigation.canGoBack()) {
+                                            navigation.goBack()
+                                            return
+                                        }
+
+                                        navigation.navigate('Main', {
+                                            screen: 'Habits',
+                                        })
+                                    }}
+                                    onMenuPress={() => navigation.openDrawer()}
+                                    onScheduleAccepted={weekDay =>
+                                        navigation.navigate('Main', {
+                                            screen: 'Habits',
+                                            params: { weekDay },
+                                        })
+                                    }
+                                    totalAccessDays={access.totalAccessDays}
+                                />
+                            </ProfileNavigationContext.Provider>
+                        )}
+                    </Drawer.Screen>
+                    <Drawer.Screen name="Leaderboard">
+                        {({ navigation }) => (
+                            <LeaderboardScreen
+                                currentUser={currentUser}
+                                totalAccessDays={access.totalAccessDays}
+                                onMenuPress={() => navigation.openDrawer()}
+                                onProfilePress={() =>
+                                    navigation.navigate('Main', {
+                                        screen: 'Profile',
+                                    })
+                                }
+                                onBack={() => {
                                     if (navigation.canGoBack())
                                         navigation.goBack()
                                     else
                                         navigation.navigate('Main', {
-                                            screen: 'Profile',
+                                            screen: 'Habits',
                                         })
                                 }}
                             />
-                        </ProfileNavigationContext.Provider>
-                    )}
-                </Drawer.Screen>
-            </Drawer.Navigator>
-        </AppDrawerLogoutContext.Provider>
+                        )}
+                    </Drawer.Screen>
+                    <Drawer.Screen name="Shop">
+                        {({ navigation }) => (
+                            <ShopScreen
+                                currentUser={currentUser}
+                                totalAccessDays={access.totalAccessDays}
+                                onMenuPress={() => navigation.openDrawer()}
+                                onProfilePress={() =>
+                                    navigation.navigate('Main', {
+                                        screen: 'Profile',
+                                    })
+                                }
+                                onBack={() => {
+                                    if (navigation.canGoBack())
+                                        navigation.goBack()
+                                    else
+                                        navigation.navigate('Main', {
+                                            screen: 'Habits',
+                                        })
+                                }}
+                            />
+                        )}
+                    </Drawer.Screen>
+                    <Drawer.Screen name="UserProfile">
+                        {({ navigation, route }) => (
+                            <ProfileNavigationContext.Provider
+                                value={() =>
+                                    navigation.navigate('Main', {
+                                        screen: 'Profile',
+                                    })
+                                }
+                            >
+                                <UserProfileFlow
+                                    key={route.params.user.id}
+                                    currentUser={currentUser}
+                                    initialUser={route.params.user}
+                                    totalAccessDays={access.totalAccessDays}
+                                    onMenuPress={() => navigation.openDrawer()}
+                                    onOpenOwnProfile={() =>
+                                        navigation.navigate('Main', {
+                                            screen: 'Profile',
+                                        })
+                                    }
+                                    onClose={() => {
+                                        if (navigation.canGoBack())
+                                            navigation.goBack()
+                                        else
+                                            navigation.navigate('Main', {
+                                                screen: 'Profile',
+                                            })
+                                    }}
+                                />
+                            </ProfileNavigationContext.Provider>
+                        )}
+                    </Drawer.Screen>
+                </Drawer.Navigator>
+            </AppDrawerLogoutContext.Provider>
+        </CurrentMascotContext.Provider>
     )
 }

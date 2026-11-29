@@ -16,7 +16,7 @@ import { useContext } from 'react'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
-import UserMascot from '../assets/images/mascot/moon/default-mascot.svg'
+import { Mascot } from '../components/Mascot'
 import type { User } from '../database'
 import { colors } from '../styles/colors'
 import { spacing } from '../styles/spacing'
@@ -160,7 +160,11 @@ export const AppDrawerContent = ({
             >
                 <View style={styles.profile}>
                     <View style={styles.profileIcon}>
-                        <UserMascot height={42} width={42} />
+                        <Mascot
+                            type={currentUser.mascotType}
+                            height={42}
+                            width={42}
+                        />
                     </View>
                     <View style={styles.profileIdentity}>
                         <Text numberOfLines={1} style={styles.profileName}>

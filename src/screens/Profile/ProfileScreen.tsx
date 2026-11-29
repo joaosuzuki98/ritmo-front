@@ -7,6 +7,7 @@ import {
     useWindowDimensions,
 } from 'react-native'
 import {
+    ArrowsClockwise,
     Fire,
     Lightning,
     PencilSimple,
@@ -14,7 +15,7 @@ import {
     Trophy,
 } from 'phosphor-react-native'
 
-import MoonMascot from '../../assets/images/mascot/moon/default-mascot.svg'
+import { Mascot } from '../../components/Mascot'
 import { FormActionButton } from '../../components/FormActionButton'
 import { MascotNameBadge } from '../../components/MascotNameBadge'
 import { ScreenLayout } from '../../components/ScreenLayout'
@@ -29,6 +30,7 @@ import { FriendRow } from './components/FriendRow'
 import { FriendsModal } from './components/FriendsModal'
 import { EditHandleModal } from './components/EditHandleModal'
 import { AddFriendModal } from './components/AddFriendModal'
+import { EditMascotModal } from './components/EditMascotModal'
 import { useProfileStatsViewModel } from './useProfileStatsViewModel'
 import {
     profileOverviewIconSize,
@@ -54,6 +56,7 @@ export const ProfileScreen = ({
     const [isFriendsVisible, setIsFriendsVisible] = useState(false)
     const [isEditVisible, setIsEditVisible] = useState(false)
     const [isAddFriendVisible, setIsAddFriendVisible] = useState(false)
+    const [isMascotVisible, setIsMascotVisible] = useState(false)
     const { friends, invitations, send, decide } = useFriendsQuery(
         currentUser.id,
     )
@@ -150,7 +153,22 @@ export const ProfileScreen = ({
             >
                 <View style={styles.identity}>
                     <View style={styles.avatarContainer}>
-                        <MoonMascot width={140} height={140} />
+                        <Mascot
+                            type={currentUser.mascotType}
+                            width={140}
+                            height={140}
+                        />
+                        <Pressable
+                            accessibilityRole="button"
+                            accessibilityLabel={t('Edit mascot')}
+                            onPress={() => setIsMascotVisible(true)}
+                            style={styles.mascotEditButton}
+                        >
+                            <ArrowsClockwise
+                                color={colors.onboardingPurple}
+                                size={28}
+                            />
+                        </Pressable>
                         <View
                             testID="profile-mascot-badge-container"
                             style={[
@@ -191,7 +209,6 @@ export const ProfileScreen = ({
                         </Pressable>
                     </View>
                 </View>
-
                 <View style={styles.counts}>
                     {counts.map(count => (
                         <View key={count.label} style={styles.count}>
@@ -383,6 +400,12 @@ export const ProfileScreen = ({
                 <EditHandleModal
                     currentUser={currentUser}
                     onClose={() => setIsEditVisible(false)}
+                />
+            )}
+            {isMascotVisible && (
+                <EditMascotModal
+                    currentUser={currentUser}
+                    onClose={() => setIsMascotVisible(false)}
                 />
             )}
         </ScreenLayout>
