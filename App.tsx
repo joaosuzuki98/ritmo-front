@@ -10,10 +10,12 @@ import { useEffect, useState } from 'react'
 import { StatusBar, useColorScheme } from 'react-native'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 
 import { RootNavigator } from './src/navigation/RootNavigator'
 import { useLanguageStore } from './src/localization/useLanguageStore'
 
+const queryClient = new QueryClient()
 const App = () => {
     const isDarkMode = useColorScheme() === 'dark'
     const [isLanguageLoaded, setIsLanguageLoaded] = useState(false)
@@ -31,7 +33,9 @@ const App = () => {
                 <StatusBar
                     barStyle={isDarkMode ? 'light-content' : 'dark-content'}
                 />
-                <RootNavigator />
+                <QueryClientProvider client={queryClient}>
+                    <RootNavigator />
+                </QueryClientProvider>
             </SafeAreaProvider>
         </GestureHandlerRootView>
     )

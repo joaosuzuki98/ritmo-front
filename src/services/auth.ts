@@ -48,7 +48,9 @@ const persistAuthenticatedUser = async (
             _status: 'synced',
             _changed: '',
             name: remoteUser.name,
+            handle: remoteUser.handle,
             mascot_name: remoteUser.mascotName,
+            mascot_type: remoteUser.mascotType ?? null,
             email: remoteUser.email,
             total_points: remoteUser.totalPoints,
             level: remoteUser.level,
@@ -87,6 +89,8 @@ export const authenticateUser = async (email: string, password: string) => {
         const response = await authEndpoints.login({ email, password })
         return await saveAuthenticatedResponse(response)
     } catch (error) {
+        if (axios.isAxiosError(error) && error.response?.status === 401)
+            throw new Error('Incorrect login details.')
         throw normalizeApiError(error)
     }
 }

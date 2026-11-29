@@ -46,7 +46,11 @@ import {
     getConditionStatus,
     updateHabitLocally,
 } from './habitPersistence'
-import { recordHabitCompletionLocally } from './completionPersistence'
+import {
+    recordHabitCompletionLocally,
+    undoHabitCompletionLocally,
+} from './completionPersistence'
+import { prepareHabitExperienceUpdate } from './habitExperience'
 import {
     calculateHabitStreak,
     getConditionEligibleDateKeys,
@@ -173,7 +177,6 @@ export const completeAfterHabitChain = async (
             .map(habit => [habit.id, habit]),
     )
     const statusByHabitId = new Map<string, string>()
-    const latestRecordByHabitId = new Map<string, CompletionRecord>()
     records
         .filter(record => localDateKey(record.date) === dateKey)
         .sort(
@@ -182,7 +185,6 @@ export const completeAfterHabitChain = async (
                 (right.updatedAt?.getTime() ?? right.date.getTime()),
         )
         .forEach(record => {
-            latestRecordByHabitId.set(record.habitId, record)
             statusByHabitId.set(record.habitId, record.status)
         })
     statusByHabitId.set(completedHabitId, 'completed')
@@ -238,27 +240,53 @@ export const completeAfterHabitChain = async (
     if (!habitsToComplete.size) return
 
     await database.write(async () => {
+        const user = await database.get<User>('users').find(userId)
+        const freshRecords = await database
+            .get<CompletionRecord>('completion_records')
+            .query()
+            .fetch()
+        const completions: CompletionRecord[] = []
         for (const habitId of habitsToComplete) {
-            const currentRecord = latestRecordByHabitId.get(habitId)
+            const currentRecord = freshRecords
+                .filter(
+                    record =>
+                        record.habitId === habitId &&
+                        localDateKey(record.date) === dateKey,
+                )
+                .sort(
+                    (left, right) =>
+                        (right.updatedAt?.getTime() ?? right.date.getTime()) -
+                        (left.updatedAt?.getTime() ?? left.date.getTime()),
+                )[0]
+            if (currentRecord?.status === 'completed') continue
             if (currentRecord) {
-                await currentRecord.update(record => {
-                    record.date = completionDate
-                    record.status = 'completed'
-                    record.completionTime = completionTime
-                    record.incompletionReasonId = undefined
-                })
-            } else {
-                await database
-                    .get<CompletionRecord>('completion_records')
-                    .create(record => {
-                        record.habitId = habitId
+                completions.push(
+                    currentRecord.prepareUpdate(record => {
                         record.date = completionDate
                         record.status = 'completed'
                         record.completionTime = completionTime
-                        record.distractionLockEnabled = false
-                    })
+                        record.incompletionReasonId = undefined
+                    }),
+                )
+            } else {
+                completions.push(
+                    database
+                        .get<CompletionRecord>('completion_records')
+                        .prepareCreate(record => {
+                            record.habitId = habitId
+                            record.date = completionDate
+                            record.status = 'completed'
+                            record.completionTime = completionTime
+                            record.distractionLockEnabled = false
+                        }),
+                )
             }
         }
+        if (completions.length)
+            await database.batch(
+                ...completions,
+                prepareHabitExperienceUpdate(user, completions.length),
+            )
     })
     await Promise.all(
         [...habitsToComplete].map(habitId =>
@@ -974,6 +1002,16 @@ export const useHabitsDashboardViewModel = (
         const completionTime = getDateForWeekDay(weekDay, now)
         const dateKey = localDateKey(completionTime)
         const alreadyCompleted = currentCard.status === 'completed'
+        if (alreadyCompleted) {
+            await undoHabitCompletionLocally(
+                currentUserId,
+                habitId,
+                completionTime,
+            )
+            await updateHabitStreak(habitId, now)
+            setReloadToken(current => current + 1)
+            return true
+        }
         const completedCount = alreadyCompleted
             ? currentCard.completedCount
             : currentCard.completedCount + 1
@@ -1086,24 +1124,6 @@ export const useHabitsDashboardViewModel = (
             .get<Habit>('habits')
             .find(habitId)
             .catch(() => null)
-        const records = persistedHabit
-            ? await database
-                  .get<CompletionRecord>('completion_records')
-                  .query()
-                  .fetch()
-            : []
-        const currentRecord = records
-            .filter(
-                record =>
-                    record.habitId === habitId &&
-                    localDateKey(record.date) === dateKey,
-            )
-            .sort(
-                (left, right) =>
-                    (right.updatedAt?.getTime() ?? right.date.getTime()) -
-                    (left.updatedAt?.getTime() ?? left.date.getTime()),
-            )[0]
-
         if (persistedHabit && persistedHabit.userId !== currentUserId) return
 
         if (persistedHabit) {
@@ -1137,14 +1157,42 @@ export const useHabitsDashboardViewModel = (
                 }
 
                 await database.write(async () => {
+                    const records = await database
+                        .get<CompletionRecord>('completion_records')
+                        .query(Q.where('habit_id', habitId))
+                        .fetch()
+                    const currentRecord = records
+                        .filter(record => localDateKey(record.date) === dateKey)
+                        .sort(
+                            (left, right) =>
+                                (right.updatedAt?.getTime() ??
+                                    right.date.getTime()) -
+                                (left.updatedAt?.getTime() ??
+                                    left.date.getTime()),
+                        )[0]
+                    const user =
+                        currentRecord?.status === 'completed'
+                            ? await database
+                                  .get<User>('users')
+                                  .find(currentUserId)
+                            : undefined
                     if (currentRecord) {
-                        await currentRecord.update(record => {
-                            record.date = date
-                            record.status = formData.status
-                            record.completionTime = completionTime
-                            record.incompletionReasonId = incompletionReasonId
-                            record.note = note
-                        })
+                        const completion = currentRecord.prepareUpdate(
+                            record => {
+                                record.date = date
+                                record.status = formData.status
+                                record.completionTime = completionTime
+                                record.incompletionReasonId =
+                                    incompletionReasonId
+                                record.note = note
+                            },
+                        )
+                        await database.batch(
+                            completion,
+                            user
+                                ? prepareHabitExperienceUpdate(user, -1)
+                                : null,
+                        )
                     } else {
                         await database
                             .get<CompletionRecord>('completion_records')

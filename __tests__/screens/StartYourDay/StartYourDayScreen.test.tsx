@@ -198,7 +198,7 @@ describe('StartYourDayScreen', () => {
             testID: 'start-your-day-moon',
         })
         expect(moon.props.source).toBe(
-            require('../../../src/assets/animations/moon_idle_2.json'),
+            require('../../../src/assets/animations/moon/moon-idle-2.json'),
         )
         expect(moon.props.autoPlay).toBe(true)
         expect(moon.props.loop).toBe(true)

@@ -1,5 +1,5 @@
-import welcomingSource from '../../assets/animations/moon_welcoming.json'
-import idleSource from '../../assets/animations/moon_idle_happy.json'
+import welcomingSource from '../../assets/animations/moon/moon-welcoming.json'
+import idleSource from '../../assets/animations/moon/moon-idle-happy.json'
 
 export const welcomingIdleStartFrame = welcomingSource.op
 export const welcomingEndFrame = welcomingIdleStartFrame + idleSource.op

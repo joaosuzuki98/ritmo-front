@@ -1,4 +1,10 @@
-import { Animated, Modal, Text } from 'react-native'
+import {
+    Animated,
+    KeyboardAvoidingView,
+    Modal,
+    Platform,
+    Text,
+} from 'react-native'
 import { act, create } from 'react-test-renderer'
 import type { ReactTestRenderer } from 'react-test-renderer'
 
@@ -80,6 +86,22 @@ describe('BottomSheetLayout', () => {
         })
         act(pressCloseControls)
         expect(onClose).toHaveBeenCalledTimes(3)
+    })
+
+    it('enables Android keyboard avoidance only when requested', () => {
+        jest.replaceProperty(Platform, 'OS', 'android')
+        act(() => {
+            renderer = create(renderSheet())
+        })
+        expect(
+            renderer.root.findByType(KeyboardAvoidingView).props.behavior,
+        ).toBeUndefined()
+        act(() => {
+            renderer.update(renderSheet({ avoidKeyboardOnAndroid: true }))
+        })
+        expect(
+            renderer.root.findByType(KeyboardAvoidingView).props.behavior,
+        ).toBe('padding')
     })
 
     it('retains content until the exit animation ends and calls the latest dismissal handler', () => {

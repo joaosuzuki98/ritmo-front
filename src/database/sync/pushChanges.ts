@@ -22,6 +22,7 @@ type PushChangesOptions = {
     api: AxiosInstance
     path: string
     getAuthToken?: () => Promise<string | null>
+    onCompletionChangesPushed?: () => void
 }
 
 const localUserFields = [
@@ -31,6 +32,7 @@ const localUserFields = [
     'is_logged_in',
     'total_access_days',
     'last_access_date',
+    'total_points',
 ]
 
 const removeLocalUserFields = (record: DirtyRaw): DirtyRaw => {
@@ -162,7 +164,12 @@ const countChanges = (changes: SyncDatabaseChangeSet): number =>
     )
 
 export const createPushChanges =
-    ({ api, path, getAuthToken }: PushChangesOptions) =>
+    ({
+        api,
+        path,
+        getAuthToken,
+        onCompletionChangesPushed,
+    }: PushChangesOptions) =>
     async ({
         changes,
         lastPulledAt,
@@ -196,6 +203,24 @@ export const createPushChanges =
             response.status === 204 || response.data == null
                 ? {}
                 : pushResponseSchema.parse(response.data)
+        const completions = (safeChanges as Record<string, SyncTableChangeSet>)
+            .completion_records
+        const users = (changes as Record<string, SyncTableChangeSet>).users
+        const hasLocalExperience = users?.updated.some(record =>
+            typeof record._changed === 'string'
+                ? record._changed.split(',').includes('total_points')
+                : false,
+        )
+        if (
+            hasLocalExperience ||
+            (completions &&
+                completions.created.length +
+                    completions.updated.length +
+                    completions.deleted.length >
+                    0)
+        ) {
+            onCompletionChangesPushed?.()
+        }
         if (Object.keys(rejectedIds).length === 0) return pushResult
 
         const serverRejectedIds = pushResult.experimentalRejectedIds ?? {}
