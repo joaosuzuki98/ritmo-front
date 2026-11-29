@@ -182,6 +182,10 @@ Sync is implemented with WatermelonDB's built-in `synchronize()` protocol (`src/
 
 - On app foreground (`AppState` listener).
 - On network reconnect (`NetInfo` listener going from offline → online).
+- After local changes to habit completion records, debounced and synchronized in
+  the background. Changes applied by a remote pull do not trigger another sync.
+- When the leaderboard screen is focused or selected again, before loading its
+  server-side ranking.
 - On explicit user action (pull-to-refresh).
 - Optionally, on a background interval while the app is active, for long-lived sessions.
 

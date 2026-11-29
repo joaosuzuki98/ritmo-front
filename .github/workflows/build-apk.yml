@@ -131,6 +131,11 @@ jobs:
                   umask 077
                   printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/ritmo-release.jks"
 
+            - name: Configure backend URL
+              env:
+                  API_BASE_URL_ANDROID: ${{ vars.API_BASE_URL_ANDROID || 'http://10.77.60.161:3020/api/v1' }}
+              run: printf 'API_BASE_URL_ANDROID=%s\n' "$API_BASE_URL_ANDROID" > .env
+
             - name: Build signed release APK
               working-directory: android
               env:

@@ -2,6 +2,41 @@ import { databaseMigrations } from '../../src/database/migrations'
 import { databaseSchema } from '../../src/database/schema'
 
 describe('local account database migration', () => {
+    it.each([
+        [21, { name: 'cosmic_dust', type: 'number', isOptional: true }],
+        [
+            22,
+            {
+                name: 'owned_mascots_snapshot',
+                type: 'string',
+                isOptional: true,
+            },
+        ],
+    ])('adds the shop user field in version %i', (version, column) => {
+        expect(databaseSchema.tables.users.columnArray).toContainEqual(column)
+        expect(
+            databaseMigrations.sortedMigrations.find(
+                item => item.toVersion === version,
+            )?.steps,
+        ).toContainEqual({
+            type: 'add_columns',
+            table: 'users',
+            columns: [column],
+        })
+    })
+    it('adds the optional server-owned handle in version 20', () => {
+        const column = { name: 'handle', type: 'string', isOptional: true }
+        expect(databaseSchema.tables.users.columnArray).toContainEqual(column)
+        expect(
+            databaseMigrations.sortedMigrations.find(
+                item => item.toVersion === 20,
+            )?.steps,
+        ).toContainEqual({
+            type: 'add_columns',
+            table: 'users',
+            columns: [column],
+        })
+    })
     it('adds device-local access tracking with a zero count for existing accounts', () => {
         const columns = [
             { name: 'total_access_days', type: 'number', isOptional: true },
@@ -21,7 +56,7 @@ describe('local account database migration', () => {
             item => item.toVersion === 9,
         )
 
-        expect(databaseSchema.version).toBe(18)
+        expect(databaseSchema.version).toBe(22)
         expect(migration?.steps).toContainEqual({
             type: 'add_columns',
             table: 'users',
@@ -114,6 +149,25 @@ describe('local account database migration', () => {
                     isOptional: true,
                 },
             ],
+        })
+    })
+
+    it('adds an optional mascot type to existing user rows in version 19', () => {
+        const column = {
+            name: 'mascot_type',
+            type: 'string',
+            isOptional: true,
+        }
+
+        expect(databaseSchema.tables.users.columnArray).toContainEqual(column)
+        expect(
+            databaseMigrations.sortedMigrations.find(
+                item => item.toVersion === 19,
+            )?.steps,
+        ).toContainEqual({
+            type: 'add_columns',
+            table: 'users',
+            columns: [column],
         })
     })
 

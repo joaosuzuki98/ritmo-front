@@ -6,12 +6,14 @@ import {
     type Habit,
     type HabitCondition,
     type HabitDependency,
+    type User,
 } from '../../database'
 import {
     localDateKey,
     normalizeLocalDate,
 } from '../../utils/normalizeLocalDate'
 import { getConditionStatus } from './habitPersistence'
+import { prepareHabitExperienceUpdate } from './habitExperience'
 
 const validateCanComplete = async (
     userId: string,
@@ -102,38 +104,75 @@ export const recordHabitCompletionLocally = async (
 ) => {
     await validateCanComplete(userId, habitId, date)
     const normalizedDate = normalizeLocalDate(date)
-    const records = await database
-        .get<CompletionRecord>('completion_records')
-        .query(Q.where('habit_id', habitId))
-        .fetch()
-    const currentRecord = records
-        .filter(
-            record =>
-                localDateKey(record.date) === localDateKey(normalizedDate),
-        )
-        .sort(
-            (left, right) =>
-                (right.updatedAt?.getTime() ?? right.date.getTime()) -
-                (left.updatedAt?.getTime() ?? left.date.getTime()),
-        )[0]
     return database.write(async () => {
-        if (currentRecord)
-            return currentRecord.update(record => {
-                record.date = normalizedDate
-                record.status = 'completed'
-                record.completionTime = completionTime
-                record.incompletionReasonId = undefined
-                if (note !== undefined || clearMissingNote) record.note = note
-            })
-        return database
+        const records = await database
             .get<CompletionRecord>('completion_records')
-            .create(record => {
-                record.habitId = habitId
-                record.date = normalizedDate
-                record.status = 'completed'
-                record.completionTime = completionTime
-                record.note = note
-                record.distractionLockEnabled = false
-            })
+            .query(Q.where('habit_id', habitId))
+            .fetch()
+        const currentRecord = records
+            .filter(
+                record =>
+                    localDateKey(record.date) === localDateKey(normalizedDate),
+            )
+            .sort(
+                (left, right) =>
+                    (right.updatedAt?.getTime() ?? right.date.getTime()) -
+                    (left.updatedAt?.getTime() ?? left.date.getTime()),
+            )[0]
+        const shouldAwardExperience = currentRecord?.status !== 'completed'
+        const user = shouldAwardExperience
+            ? await database.get<User>('users').find(userId)
+            : undefined
+        const completion = currentRecord
+            ? currentRecord.prepareUpdate(record => {
+                  record.date = normalizedDate
+                  record.status = 'completed'
+                  record.completionTime = completionTime
+                  record.incompletionReasonId = undefined
+                  if (note !== undefined || clearMissingNote) record.note = note
+              })
+            : database
+                  .get<CompletionRecord>('completion_records')
+                  .prepareCreate(record => {
+                      record.habitId = habitId
+                      record.date = normalizedDate
+                      record.status = 'completed'
+                      record.completionTime = completionTime
+                      record.note = note
+                      record.distractionLockEnabled = false
+                  })
+        await database.batch(
+            completion,
+            user ? prepareHabitExperienceUpdate(user, 1) : null,
+        )
+        return completion
     })
 }
+
+export const undoHabitCompletionLocally = async (
+    userId: string,
+    habitId: string,
+    date: Date,
+) =>
+    database.write(async () => {
+        const habit = await database.get<Habit>('habits').find(habitId)
+        if (habit.userId !== userId)
+            throw new Error('Habit is no longer available.')
+        const records = await database
+            .get<CompletionRecord>('completion_records')
+            .query(Q.where('habit_id', habitId))
+            .fetch()
+        const currentRecord = records
+            .filter(record => localDateKey(record.date) === localDateKey(date))
+            .sort(
+                (left, right) =>
+                    (right.updatedAt?.getTime() ?? right.date.getTime()) -
+                    (left.updatedAt?.getTime() ?? left.date.getTime()),
+            )[0]
+        if (currentRecord?.status !== 'completed') return
+        const user = await database.get<User>('users').find(userId)
+        await database.batch(
+            currentRecord.prepareMarkAsDeleted(),
+            prepareHabitExperienceUpdate(user, -1),
+        )
+    })

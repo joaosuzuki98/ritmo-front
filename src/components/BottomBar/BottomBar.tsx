@@ -29,7 +29,7 @@ export const BottomBar = ({
     const { t } = useTranslation()
     const scale = getResponsiveScale(width)
     const visibleRoutes = state.routes.filter(
-        route => route.name !== 'Settings',
+        route => route.name !== 'Settings' && route.name !== 'Profile',
     )
     const activeRouteName = state.routes[state.index]?.name
     const isSettingsActive = activeRouteName === 'Settings'
