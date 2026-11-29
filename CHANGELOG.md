@@ -1,5 +1,42 @@
 # Changelog
 
+## [3.0.0](https://github.com/joaosuzuki98/ritmo-front/compare/v2.0.0...v3.0.0) (2026-11-29)
+
+
+### ⚠ BREAKING CHANGES
+
+* the chat now requires the new streaming and proposal decision API.
+
+### Features
+
+* add friends and invitations to profile ([ce2ea90](https://github.com/joaosuzuki98/ritmo-front/commit/ce2ea90e78313f9d81a3f4ec63f6f95a9fb4c689))
+* add home entry to navigation menu ([bbe40ea](https://github.com/joaosuzuki98/ritmo-front/commit/bbe40eaf110647bf5e041ee72989d0bae0f54514))
+* add leaderboard screen ([5475fdb](https://github.com/joaosuzuki98/ritmo-front/commit/5475fdb439ad84f651bacf5391f17acd7f833fed))
+* add mock shop with animated mascot carousel ([8869735](https://github.com/joaosuzuki98/ritmo-front/commit/8869735916287eabae1f24624d08b1b7434b6fc9))
+* add mock user profile screen ([39b56f8](https://github.com/joaosuzuki98/ritmo-front/commit/39b56f8ba3b939220dbc0410cd8e6c81b5f504d9))
+* Add profiles, leaderboard and mascot shop ([a281bce](https://github.com/joaosuzuki98/ritmo-front/commit/a281bce53004d95876be27b0791405e77dde34ab))
+* add public user profile screen ([38bc4ca](https://github.com/joaosuzuki98/ritmo-front/commit/38bc4ca9c19ac9cbc42e253d60a8281eb7e6be8b))
+* animate experience gains in top bar ([a6cdd40](https://github.com/joaosuzuki98/ritmo-front/commit/a6cdd40e172680261717b86c779cdec2d1f44d92))
+* award xp for habit completion ([877ed15](https://github.com/joaosuzuki98/ritmo-front/commit/877ed15818fd683c662ddcdb939fb5b810624375))
+* browse and invite profile friends ([edd0b4f](https://github.com/joaosuzuki98/ritmo-front/commit/edd0b4f5c52d99622b2ce8e5678e1054a2f6f9db))
+* Connect chat to the server-side AI agent ([78c99c7](https://github.com/joaosuzuki98/ritmo-front/commit/78c99c779205e754d5da4ac9b41cf8ab939533e2))
+* enable profile identity editing ([d1465cc](https://github.com/joaosuzuki98/ritmo-front/commit/d1465cc3d469a234f305dad8477c7ce70e29d682))
+* integrate shop and mascot customization ([48b5ecc](https://github.com/joaosuzuki98/ritmo-front/commit/48b5eccffb4b518de6b0c24a8046e75d040e83f7))
+* persist selected user mascot ([55c9cb3](https://github.com/joaosuzuki98/ritmo-front/commit/55c9cb320a9fcf882091a35fe660896bb6f21846))
+* show local profile statistics ([4d6a902](https://github.com/joaosuzuki98/ritmo-front/commit/4d6a902497b9d43ceea16f4c821aa2dc7912601e))
+* synchronize experience and display global leaderboard ([d3f613b](https://github.com/joaosuzuki98/ritmo-front/commit/d3f613b034507ea91d1703fd852a8200f84fb227))
+* use server-side AI chat and proposal decisions ([4252ce7](https://github.com/joaosuzuki98/ritmo-front/commit/4252ce73be4cf343fe91cfc778b3feb210540e26))
+
+
+### Bug Fixes
+
+* adjust profile layout and mascot badge ([78c3e5e](https://github.com/joaosuzuki98/ritmo-front/commit/78c3e5eb09b204fc7d9745a0724e65814699e008))
+* configure backend access for release builds ([52c6fd2](https://github.com/joaosuzuki98/ritmo-front/commit/52c6fd26e0aed614b1b58c0029c981ae02977364))
+* show generic feedback for invalid login ([ccb4674](https://github.com/joaosuzuki98/ritmo-front/commit/ccb4674c340016db767514f46e9da1e7fa9c5034))
+* support android keyboard avoidance in bottom sheets ([473e1bc](https://github.com/joaosuzuki98/ritmo-front/commit/473e1bcb9e2eea7765caff0a9d041f2077b40af0))
+* update leaderboard league header ([a70f43b](https://github.com/joaosuzuki98/ritmo-front/commit/a70f43ba2b29267f0c014c6ad35df9482fe0c138))
+* update mascot details during carousel transitions ([65d3d21](https://github.com/joaosuzuki98/ritmo-front/commit/65d3d213e42d8e860ee3a9ab8cea752c7572c29d))
+
 ## [2.0.0](https://github.com/joaosuzuki98/ritmo-front/compare/v1.2.0...v2.0.0) (2026-11-10)
 
 
