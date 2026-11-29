@@ -41,11 +41,158 @@ const portuguese: Record<string, string> = {
     Add: 'Adicionar',
     'Add item': 'Adicionar item',
     Profile: 'Perfil',
+    'Close add friend': 'Fechar convite de amizade',
+    'Friend identifier': 'Identificador do amigo',
+    'Enter a valid identifier.': 'Informe um identificador válido.',
+    'Send invitation': 'Enviar convite',
+    'Invitation sent.': 'Convite enviado.',
+    'User not found.': 'Usuário não encontrado.',
+    'A friendship or invitation already exists.':
+        'Já existe uma amizade ou convite entre vocês.',
+    'You cannot invite yourself.':
+        'Você não pode enviar um convite para si mesmo.',
+    'Could not send invitation. Connect and try again.':
+        'Não foi possível enviar o convite. Conecte-se e tente novamente.',
+    'Loading friends...': 'Carregando amigos...',
+    'Could not load friends. Connect and try again.':
+        'Não foi possível carregar os amigos. Conecte-se e tente novamente.',
+    'No friends yet.': 'Você ainda não tem amigos.',
+    'Friend invitations': 'Convites de amizade',
+    'Loading invitations...': 'Carregando convites...',
+    'Could not load invitations. Connect and try again.':
+        'Não foi possível carregar os convites. Conecte-se e tente novamente.',
+    'No pending invitations.': 'Nenhum convite pendente.',
+    'Accept invitation from': 'Aceitar convite de',
+    'Decline invitation from': 'Recusar convite de',
+    Accept: 'Aceitar',
+    Decline: 'Recusar',
+    'Could not answer invitation. Try again.':
+        'Não foi possível responder ao convite. Tente novamente.',
+    'Edit username': 'Editar nome de usuário',
+    'Edit profile': 'Editar perfil',
+    'Close edit profile': 'Fechar edição do perfil',
+    Identifier: 'Identificador',
+    'Identifier is unavailable.': 'Identificador indisponível.',
+    'Please enter an identifier.': 'Informe um identificador.',
+    'Name must contain at most 100 characters.':
+        'O nome deve ter no máximo 100 caracteres.',
+    'Could not save name. Please try again.':
+        'Não foi possível salvar o nome. Tente novamente.',
+    'Identifier saved, but name could not be saved. Try again.':
+        'Identificador salvo, mas não foi possível salvar o nome. Tente novamente.',
+    'Could not save identifier. Connect and try again.':
+        'Não foi possível salvar o identificador. Conecte-se e tente novamente.',
+    'Profile saved, but sync failed. Retry or close and sync later.':
+        'Perfil salvo, mas a sincronização falhou. Tente novamente ou feche e sincronize depois.',
+    'Close edit username': 'Fechar edição do nome de usuário',
+    Username: 'Nome de usuário',
+    'Username without @': 'Nome de usuário sem @',
+    'Your username is unique and can be changed online.':
+        'Seu nome de usuário é único e pode ser alterado com conexão à internet.',
+    'Use 3 to 30 letters, numbers, dots or underscores.':
+        'Use de 3 a 30 letras sem acento, números, pontos ou sublinhados.',
+    'Username is available.': 'Nome de usuário disponível.',
+    'Username is unavailable.': 'Nome de usuário indisponível.',
+    'Could not check availability. Connect and try again.':
+        'Não foi possível verificar a disponibilidade. Conecte-se e tente novamente.',
+    'Could not save username. Connect and try again.':
+        'Não foi possível salvar o nome de usuário. Conecte-se e tente novamente.',
+    'Username saved, but sync failed. Retry or close and sync later.':
+        'Nome de usuário salvo, mas a sincronização falhou. Tente novamente ou feche e sincronize depois.',
+    'Check availability': 'Verificar disponibilidade',
+    'Sync to load username': 'Sincronize para carregar o nome de usuário',
+    'Your personal space': 'Seu espaço pessoal',
+    TODOs: 'Tarefas',
+    Events: 'Eventos',
+    Tasks: 'Tarefas',
+    'View statistics': 'Ver estatísticas',
+    'Add a friend': 'Adicionar amigo',
+    Overview: 'Visão geral',
+    'Days streak': 'Dias seguidos',
+    'Days with completed habits': 'Dias com hábitos concluídos',
+    Troposphere: 'Troposfera',
+    Diamond: 'Diamante',
+    League: 'Liga',
+    'Habits completed': 'Hábitos concluídos',
+    'Total XP': 'XP total',
+    'View all': 'Ver todos',
+    Achievements: 'Conquistas',
+    'Coming soon': 'Em breve',
+    'Search friends': 'Buscar amigos',
+    'No friends found': 'Nenhum amigo encontrado',
+    'No friends to show.': 'Nenhum amigo para mostrar.',
+    'Close friends': 'Fechar amigos',
+    'Could not load profile. Connect and try again.':
+        'Não foi possível carregar o perfil. Conecte-se e tente novamente.',
+    'Profile information is not available yet.':
+        'As informações deste perfil ainda não estão disponíveis.',
+    'Send invite to become friend': 'Enviar convite de amizade',
     Leaderboard: 'Ranking',
+    'Global leaderboard': 'Ranking global',
+    'Ranked by total XP': 'Classificação por XP acumulado',
+    'Loading leaderboard': 'Carregando ranking',
+    'Syncing leaderboard': 'Sincronizando ranking...',
+    'Could not load leaderboard. Connect and try again.':
+        'Não foi possível carregar o ranking. Conecte-se e tente novamente.',
+    'No ranking entries yet.': 'Ainda não há participantes no ranking.',
+    'Your position': 'Sua posição',
+    Previous: 'Anterior',
+    'You are in the': 'Você está na',
+    'Top 30 advance to the next stage':
+        'Os 30 primeiros avançam para a próxima etapa',
     Friends: 'Amigos',
     'Ask the Stars': 'Consulte os astros',
     Statistics: 'Estatísticas',
     Shop: 'Loja',
+    Mascots: 'Mascotes',
+    Plans: 'Planos',
+    'Redeem code': 'Resgatar código',
+    'Enter a code': 'Digite um código',
+    Redeem: 'Resgatar',
+    'Buy now': 'Comprar agora',
+    Owned: 'Adquirido',
+    'Your mascots': 'Seus mascotes',
+    'Equip mascot': 'Equipar mascote',
+    'Edit mascot': 'Editar mascote',
+    'Close edit mascot': 'Fechar edição do mascote',
+    'Mascot name must contain at most 30 characters.':
+        'O nome do mascote deve ter no máximo 30 caracteres.',
+    'This mascot is no longer available.':
+        'Este mascote não está mais disponível.',
+    'Mascot saved locally. It will sync when you reconnect.':
+        'Mascote salvo no aparelho. Ele será sincronizado quando você se reconectar.',
+    'Could not save mascot. Please try again.':
+        'Não foi possível salvar o mascote. Tente novamente.',
+    'Mascot saved': 'Mascote salvo',
+    'The mascot will sync when you reconnect.':
+        'O mascote será sincronizado quando você se reconectar.',
+    'Could not equip mascot.': 'Não foi possível equipar o mascote.',
+    'Cosmic dust balance': 'Saldo de poeira cósmica',
+    'Cosmic dust bundle': 'Pacote de poeira cósmica',
+    'Ritmo Plus plan': 'Plano Ritmo Plus',
+    'Select {{name}}': 'Selecionar {{name}}',
+    'Shop preview': 'Prévia da loja',
+    Success: 'Sucesso',
+    'Shop operation completed.': 'Operação da loja concluída.',
+    'Not enough cosmic dust.': 'Poeira cósmica insuficiente.',
+    'You already own this mascot.': 'Você já possui este mascote.',
+    'You have already redeemed this code.': 'Você já resgatou este código.',
+    'This code is invalid or unavailable.':
+        'Este código é inválido ou está indisponível.',
+    'The operation succeeded, but the balance could not be synced. Retry the same action.':
+        'A operação foi concluída, mas o saldo não pôde ser sincronizado. Repita a mesma ação.',
+    'Retry your previous shop action before starting another.':
+        'Repita a ação anterior da loja antes de iniciar outra.',
+    'Could not complete the shop action. Check your connection and try again.':
+        'Não foi possível concluir a ação. Verifique sua conexão e tente novamente.',
+    'Purchases and code redemption are not available yet.':
+        'Compras e resgate de códigos ainda não estão disponíveis.',
+    'A graceful companion to brighten your journey.':
+        'Uma companhia elegante para iluminar sua jornada.',
+    'A bold companion to keep you moving forward.':
+        'Uma companhia corajosa para seguir em frente.',
+    'A radiant companion to bring sunshine to your day.':
+        'Uma companhia radiante para iluminar seu dia.',
     Logout: 'Sair',
     'Open user profile': 'Abrir perfil do usuário',
     'Open menu': 'Abrir menu',

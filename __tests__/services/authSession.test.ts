@@ -25,6 +25,7 @@ const createSession = (
     user: {
         id: 'user-1',
         name: 'Ana Silva',
+        handle: 'ana',
         mascotName: 'Lua',
         email: 'ana@example.com',
         totalPoints: 0,

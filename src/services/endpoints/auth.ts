@@ -8,7 +8,9 @@ const authApi = createApi({ baseUrl: API_BASE_URL })
 const authUserSchema = z.object({
     id: z.string(),
     name: z.string(),
+    handle: z.string(),
     mascotName: z.string().nullable(),
+    mascotType: z.string().nullable().optional(),
     email: z.string().email(),
     totalPoints: z.number(),
     level: z.number(),

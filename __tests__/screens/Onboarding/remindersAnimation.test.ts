@@ -1,4 +1,4 @@
-import source from '../../../src/assets/animations/moon_reminders_and_todo.json'
+import source from '../../../src/assets/animations/moon/moon-reminders-and-todo.json'
 import { remindersAnimation } from '../../../src/screens/Onboarding/remindersAnimation'
 
 type Opacity = {

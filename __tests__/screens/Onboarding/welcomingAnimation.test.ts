@@ -1,5 +1,5 @@
-import welcomingSource from '../../../src/assets/animations/moon_welcoming.json'
-import idleSource from '../../../src/assets/animations/moon_idle_happy.json'
+import welcomingSource from '../../../src/assets/animations/moon/moon-welcoming.json'
+import idleSource from '../../../src/assets/animations/moon/moon-idle-happy.json'
 import {
     welcomingAnimation,
     welcomingEndFrame,

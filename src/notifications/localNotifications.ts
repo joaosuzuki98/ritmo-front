@@ -159,7 +159,7 @@ const scheduleUserNotifications = async (
                                 android: {
                                     channelId: notificationChannelId,
                                     smallIcon: 'ic_notification',
-                                    largeIcon: require('../assets/images/mascot/default-mascot.png'),
+                                    largeIcon: require('../assets/images/mascot/moon/default-mascot.png'),
                                     circularLargeIcon: true,
                                     pressAction: { id: 'default' },
                                 },
@@ -216,7 +216,7 @@ const scheduleUserNotifications = async (
                     android: {
                         channelId: notificationChannelId,
                         smallIcon: 'ic_notification',
-                        largeIcon: require('../assets/images/mascot/default-mascot.png'),
+                        largeIcon: require('../assets/images/mascot/moon/default-mascot.png'),
                         circularLargeIcon: true,
                         pressAction: { id: 'default' },
                     },
@@ -275,7 +275,7 @@ const scheduleUserNotifications = async (
                     android: {
                         channelId: notificationChannelId,
                         smallIcon: 'ic_notification',
-                        largeIcon: require('../assets/images/mascot/default-mascot.png'),
+                        largeIcon: require('../assets/images/mascot/moon/default-mascot.png'),
                         circularLargeIcon: true,
                         pressAction: { id: 'default' },
                     },

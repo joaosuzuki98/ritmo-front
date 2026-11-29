@@ -1,11 +1,21 @@
-import { Pressable, Text, View, useWindowDimensions } from 'react-native'
+import { useContext, useEffect, useRef, useState } from 'react'
+import {
+    AccessibilityInfo,
+    Animated,
+    Easing,
+    Pressable,
+    Text,
+    View,
+    useWindowDimensions,
+} from 'react-native'
 import { Fire, Lightning, List } from 'phosphor-react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
-import UserMascot from '../../assets/images/mascot/default-mascot.svg'
+import { CurrentMascotContext, Mascot } from '../Mascot'
 import { topBarStyles } from './TopBar.styles'
 import { getResponsiveScale } from '../../styles/responsive'
 import { useTranslation } from '../../localization/useTranslation'
+import { ProfileNavigationContext } from './ProfileNavigationContext'
 
 export type TopBarProps = {
     userName: string
@@ -25,7 +35,72 @@ export const TopBar = ({
     const { width } = useWindowDimensions()
     const { top } = useSafeAreaInsets()
     const { t } = useTranslation()
+    const openProfile = useContext(ProfileNavigationContext)
+    const mascotType = useContext(CurrentMascotContext)
     const scale = getResponsiveScale(width)
+    const previousPoints = useRef(totalPoints)
+    const progress = useRef(new Animated.Value(1)).current
+    const [gainedPoints, setGainedPoints] = useState(0)
+    const isReducedMotion = useRef(true)
+
+    useEffect(() => {
+        let isActive = true
+        let hasMotionChange = false
+        AccessibilityInfo.isReduceMotionEnabled()
+            .then(value => {
+                if (isActive && !hasMotionChange)
+                    isReducedMotion.current = value
+            })
+            .catch(() => undefined)
+        const subscription = AccessibilityInfo.addEventListener(
+            'reduceMotionChanged',
+            value => {
+                hasMotionChange = true
+                isReducedMotion.current = value
+                if (value) {
+                    progress.stopAnimation()
+                    progress.setValue(1)
+                }
+            },
+        )
+        return () => {
+            isActive = false
+            subscription.remove()
+        }
+    }, [progress])
+
+    useEffect(() => {
+        const difference = totalPoints - previousPoints.current
+        previousPoints.current = totalPoints
+        progress.stopAnimation()
+        if (difference <= 0 || isReducedMotion.current) {
+            progress.setValue(1)
+            return
+        }
+        setGainedPoints(difference)
+        progress.setValue(0)
+        const animation = Animated.timing(progress, {
+            toValue: 1,
+            duration: 1000,
+            easing: Easing.out(Easing.quad),
+            useNativeDriver: true,
+        })
+        animation.start()
+        return () => animation.stop()
+    }, [totalPoints, progress])
+
+    const pointsScale = progress.interpolate({
+        inputRange: [0, 0.2, 0.5, 1],
+        outputRange: [1, 1.2, 1, 1],
+    })
+    const gainOpacity = progress.interpolate({
+        inputRange: [0, 0.1, 0.7, 1],
+        outputRange: [0, 1, 1, 0],
+    })
+    const gainTranslateY = progress.interpolate({
+        inputRange: [0, 1],
+        outputRange: [0, -20 * scale],
+    })
 
     return (
         <View
@@ -42,7 +117,7 @@ export const TopBar = ({
             <Pressable
                 accessibilityLabel={t('Open user profile')}
                 accessibilityRole="button"
-                onPress={onProfilePress}
+                onPress={openProfile ?? onProfilePress}
                 style={[
                     topBarStyles.profile,
                     {
@@ -52,7 +127,11 @@ export const TopBar = ({
                     },
                 ]}
             >
-                <UserMascot height={56 * scale} width={56 * scale} />
+                <Mascot
+                    type={mascotType}
+                    height={56 * scale}
+                    width={56 * scale}
+                />
             </Pressable>
             <View style={[topBarStyles.identity, { marginLeft: 12 * scale }]}>
                 <Text
@@ -63,7 +142,12 @@ export const TopBar = ({
                 </Text>
             </View>
             <View style={[topBarStyles.stats, { gap: 12 * scale }]}>
-                <View style={[topBarStyles.stat, { gap: 4 * scale }]}>
+                <Animated.View
+                    style={[
+                        topBarStyles.stat,
+                        { gap: 4 * scale, transform: [{ scale: pointsScale }] },
+                    ]}
+                >
                     <Lightning
                         color={topBarStyles.lightning.color}
                         size={29 * scale}
@@ -77,7 +161,21 @@ export const TopBar = ({
                     >
                         {totalPoints}
                     </Text>
-                </View>
+                    <Animated.Text
+                        accessible={false}
+                        pointerEvents="none"
+                        style={[
+                            topBarStyles.gainedPoints,
+                            {
+                                fontSize: 16 * scale,
+                                opacity: gainOpacity,
+                                transform: [{ translateY: gainTranslateY }],
+                            },
+                        ]}
+                    >
+                        +{gainedPoints} XP
+                    </Animated.Text>
+                </Animated.View>
                 <View style={[topBarStyles.stat, { gap: 4 * scale }]}>
                     <Fire
                         color={topBarStyles.fire.color}

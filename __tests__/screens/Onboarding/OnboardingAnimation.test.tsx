@@ -17,10 +17,10 @@ const { playMock: mockPlay } = jest.requireMock<{ playMock: jest.Mock }>(
 
 const animationSources = {
     2: welcomingAnimation,
-    3: require('../../../src/assets/animations/moon_idle_happy.json'),
-    4: require('../../../src/assets/animations/moon_rotating.json'),
-    5: require('../../../src/assets/animations/moon_habits.json'),
-    6: require('../../../src/assets/animations/moon_schedule.json'),
+    3: require('../../../src/assets/animations/moon/moon-idle-happy.json'),
+    4: require('../../../src/assets/animations/moon/moon-rotating.json'),
+    5: require('../../../src/assets/animations/moon/moon-habits.json'),
+    6: require('../../../src/assets/animations/moon/moon-schedule.json'),
     7: remindersAnimation,
 } as const
 

@@ -56,6 +56,9 @@
 	<false/>
 	<key>UIAppFonts</key>
 	<array>
+		<string>fleur-de-leah-regular.ttf</string>
+		<string>trade-winds-regular.ttf</string>
+		<string>fredericka-the-great-regular.ttf</string>
 		<string>quicksand.ttf</string>
 		<string>quattrocento-sans.ttf</string>
 		<string>quicksand-semibold.ttf</string>

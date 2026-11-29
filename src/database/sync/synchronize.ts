@@ -15,6 +15,9 @@ export type SynchronizeOptions = {
 }
 
 let lastSynchronization: Promise<void> | undefined
+let applyingRemoteChanges = false
+
+export const isApplyingRemoteChanges = () => applyingRemoteChanges
 
 export const synchronizeDatabase = async ({
     baseUrl,
@@ -37,17 +40,36 @@ export const synchronizeDatabase = async ({
             path: pullPath,
             getAuthToken,
         })
-        await synchronize({
-            database,
-            pullChanges: async args =>
-                preserveLocalAccess(await pullChanges(args)),
-            pushChanges: createPushChanges({
-                api,
-                path: pushPath,
-                getAuthToken,
-            }),
-            migrationsEnabledAtVersion: 1,
-        })
+        let completionChangesPushed = false
+        const runSync = async () => {
+            try {
+                await synchronize({
+                    database,
+                    pullChanges: async args =>
+                        preserveLocalAccess(await pullChanges(args)),
+                    onWillApplyRemoteChanges: async () => {
+                        applyingRemoteChanges = true
+                    },
+                    onDidPullChanges: async () => {
+                        applyingRemoteChanges = false
+                    },
+                    pushChanges: createPushChanges({
+                        api,
+                        path: pushPath,
+                        getAuthToken,
+                        onCompletionChangesPushed: () => {
+                            completionChangesPushed = true
+                        },
+                    }),
+                    migrationsEnabledAtVersion: 1,
+                })
+            } finally {
+                applyingRemoteChanges = false
+            }
+        }
+        await runSync()
+        // The server calculates XP during push, after the first pull.
+        if (completionChangesPushed) await runSync()
     })()
     lastSynchronization = current
     try {

@@ -1,5 +1,6 @@
 import { DrawerContentScrollView } from '@react-navigation/drawer'
 import type { DrawerContentComponentProps } from '@react-navigation/drawer'
+import { useQueryClient } from '@tanstack/react-query'
 import {
     ChartBar,
     GearSix,
@@ -15,7 +16,7 @@ import { useContext } from 'react'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
-import UserMascot from '../assets/images/mascot/default-mascot.svg'
+import { Mascot } from '../components/Mascot'
 import type { User } from '../database'
 import { colors } from '../styles/colors'
 import { spacing } from '../styles/spacing'
@@ -28,7 +29,7 @@ type AppDrawerContentProps = DrawerContentComponentProps & {
     currentUser: User
 }
 
-type MenuRoute = keyof AppTabParamList | 'AskTheStars'
+type MenuRoute = keyof AppTabParamList | 'AskTheStars' | 'Leaderboard' | 'Shop'
 type MenuItem = {
     label: string
     route: MenuRoute | null
@@ -53,15 +54,15 @@ const menuItems: MenuItem[] = [
     },
     {
         label: 'Profile',
-        route: null,
+        route: 'Profile',
         icon: 'profile',
-        isAvailable: false,
+        isAvailable: true,
     },
     {
         label: 'Leaderboard',
-        route: null,
+        route: 'Leaderboard',
         icon: 'ranking',
-        isAvailable: false,
+        isAvailable: true,
     },
     {
         label: 'Friends',
@@ -83,9 +84,9 @@ const menuItems: MenuItem[] = [
     },
     {
         label: 'Shop',
-        route: null,
+        route: 'Shop',
         icon: 'shop',
-        isAvailable: false,
+        isAvailable: true,
     },
     {
         label: 'Settings',
@@ -116,13 +117,17 @@ export const AppDrawerContent = ({
     currentUser,
 }: AppDrawerContentProps) => {
     const onLogout = useContext(AppDrawerLogoutContext)
+    const queryClient = useQueryClient()
     const { t } = useTranslation()
     const { bottom } = useSafeAreaInsets()
     const mainRoute = state.routes.find(route => route.name === 'Main')
     const mainState = mainRoute?.state
     const drawerRouteName = state.routes[state.index]?.name
     const activeRouteName =
-        drawerRouteName === 'StartYourDay' || drawerRouteName === 'AskTheStars'
+        drawerRouteName === 'StartYourDay' ||
+        drawerRouteName === 'AskTheStars' ||
+        drawerRouteName === 'Leaderboard' ||
+        drawerRouteName === 'Shop'
             ? drawerRouteName
             : mainState?.routes?.[mainState.index ?? 0]?.name ?? 'Habits'
 
@@ -133,6 +138,17 @@ export const AppDrawerContent = ({
                 habitId: undefined,
                 mode: undefined,
             })
+        else if (route === 'Leaderboard') {
+            if (drawerRouteName === 'Leaderboard') {
+                queryClient
+                    .refetchQueries({
+                        queryKey: ['leaderboard', currentUser.id],
+                        type: 'active',
+                    })
+                    .catch(() => undefined)
+            }
+            navigation.navigate('Leaderboard')
+        } else if (route === 'Shop') navigation.navigate('Shop')
         else navigation.navigate('Main', { screen: route })
     }
 
@@ -144,7 +160,11 @@ export const AppDrawerContent = ({
             >
                 <View style={styles.profile}>
                     <View style={styles.profileIcon}>
-                        <UserMascot height={42} width={42} />
+                        <Mascot
+                            type={currentUser.mascotType}
+                            height={42}
+                            width={42}
+                        />
                     </View>
                     <View style={styles.profileIdentity}>
                         <Text numberOfLines={1} style={styles.profileName}>
