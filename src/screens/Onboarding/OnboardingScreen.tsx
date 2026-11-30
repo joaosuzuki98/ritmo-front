@@ -32,6 +32,7 @@ import {
     OnboardingAnimation,
 } from './components/OnboardingAnimation'
 import { OnboardingProgress } from './components/OnboardingProgress'
+import { BackendIpModal } from './components/BackendIpModal'
 import { useTranslation } from '../../localization/useTranslation'
 
 type OnboardingScreenProps = {
@@ -108,6 +109,8 @@ export const OnboardingScreen = ({
     const [mascotNameError, setMascotNameError] = useState('')
     const [nameError, setNameError] = useState('')
     const [isAudioMuted, setIsAudioMuted] = useState(false)
+    const [isBackendIpVisible, setIsBackendIpVisible] = useState(false)
+    const logoTaps = useRef<number[]>([])
     const soundtrackRef = useRef<Sound | null>(null)
     const isAudioMutedRef = useRef(false)
     const pageTransition = useRef(new Animated.Value(1)).current
@@ -264,6 +267,17 @@ export const OnboardingScreen = ({
     }
 
     const logoWidth = Math.min(width * 0.52, 300)
+    const handleLogoPress = () => {
+        const now = Date.now()
+        logoTaps.current = [
+            ...logoTaps.current.filter(time => now - time < 2000),
+            now,
+        ]
+        if (logoTaps.current.length >= 3) {
+            logoTaps.current = []
+            setIsBackendIpVisible(true)
+        }
+    }
 
     return (
         <View style={styles.root}>
@@ -369,10 +383,15 @@ export const OnboardingScreen = ({
                             >
                                 {isEntryPage ? (
                                     <View style={styles.entryContent}>
-                                        <RitmoLogo
-                                            height={(logoWidth * 52) / 228}
-                                            width={logoWidth}
-                                        />
+                                        <Pressable
+                                            accessibilityLabel="Ritmo"
+                                            onPress={handleLogoPress}
+                                        >
+                                            <RitmoLogo
+                                                height={(logoWidth * 52) / 228}
+                                                width={logoWidth}
+                                            />
+                                        </Pressable>
                                         <Text
                                             accessibilityLabel={t(
                                                 'Onboarding welcome',
@@ -576,6 +595,10 @@ export const OnboardingScreen = ({
                     </View>
                 </KeyboardAvoidingView>
             </SafeAreaView>
+            <BackendIpModal
+                isVisible={isBackendIpVisible}
+                onClose={() => setIsBackendIpVisible(false)}
+            />
         </View>
     )
 }
