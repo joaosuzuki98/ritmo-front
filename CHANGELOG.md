@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.1.0](https://github.com/joaosuzuki98/ritmo-front/compare/v3.0.0...v3.1.0) (2026-11-30)
+
+
+### Features
+
+* add temporary backend IP configuration ([f45771b](https://github.com/joaosuzuki98/ritmo-front/commit/f45771bc6719c973ff2258d2d21ebb45e73ee025))
+* Add temporary backend IP configuration ([70b3e74](https://github.com/joaosuzuki98/ritmo-front/commit/70b3e74689414fdf9b4f1963b480ec9bf7ae2b14))
+
 ## [3.0.0](https://github.com/joaosuzuki98/ritmo-front/compare/v2.0.0...v3.0.0) (2026-11-29)
 
 
