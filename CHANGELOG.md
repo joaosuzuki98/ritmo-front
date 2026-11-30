@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.1.1](https://github.com/joaosuzuki98/ritmo-front/compare/v3.1.0...v3.1.1) (2026-11-30)
+
+
+### Bug Fixes
+
+* allow HTTP connections in release APK ([269c9b3](https://github.com/joaosuzuki98/ritmo-front/commit/269c9b3c14594141a8e1265bbc4f6cf8c3659a3f))
+* Allow HTTP connections in release APK ([1d0a9c4](https://github.com/joaosuzuki98/ritmo-front/commit/1d0a9c487f1141bed8b48f9584e1da5411ed6a61))
+
 ## [3.1.0](https://github.com/joaosuzuki98/ritmo-front/compare/v3.0.0...v3.1.0) (2026-11-30)
 
 
