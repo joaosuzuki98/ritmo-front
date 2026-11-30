@@ -3,7 +3,7 @@ import { z } from 'zod'
 import { API_BASE_URL } from '../../constants/api'
 import { createApi } from '../api'
 
-const authApi = createApi({ baseUrl: API_BASE_URL })
+const authApi = createApi({ baseUrl: () => API_BASE_URL })
 
 const authUserSchema = z.object({
     id: z.string(),

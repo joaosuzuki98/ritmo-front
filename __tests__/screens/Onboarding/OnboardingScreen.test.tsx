@@ -64,6 +64,36 @@ describe('OnboardingScreen', () => {
         expect(onSignIn).toHaveBeenCalledTimes(1)
     })
 
+    it('opens the backend IP modal after three taps and validates the address', async () => {
+        await act(async () => {
+            renderer = create(
+                <OnboardingScreen
+                    onComplete={onComplete}
+                    onSignIn={onSignIn}
+                />,
+            )
+        })
+        await press('Ritmo')
+        await press('Ritmo')
+        await press('Ritmo')
+        await enterText('Endereço IP do servidor', '999.1.1.1')
+        await press('Salvar')
+        expect(
+            renderer.root.findByProps({ accessibilityLiveRegion: 'polite' })
+                .props.children,
+        ).toBe('Informe um endereço IPv4 válido.')
+        await enterText('Endereço IP do servidor', '10.208.82.161')
+        await press('Salvar')
+        await press('Ritmo')
+        await press('Ritmo')
+        await press('Ritmo')
+        expect(
+            renderer.root.findByProps({
+                accessibilityLabel: 'Endereço IP do servidor',
+            }).props.value,
+        ).toBe('10.208.82.161')
+    })
+
     it('shows the six Figma onboarding pages in order and retains both names', async () => {
         await act(async () => {
             renderer = create(

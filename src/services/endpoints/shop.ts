@@ -7,7 +7,7 @@ import { synchronizeDatabase } from '../../database/sync/synchronize'
 import { createApi } from '../api'
 import { getValidAccessToken } from '../authSession'
 
-const api = createApi({ baseUrl: API_BASE_URL })
+const api = createApi({ baseUrl: () => API_BASE_URL })
 const operationSchema = z.discriminatedUnion('type', [
     z.object({
         type: z.literal('redeem'),
