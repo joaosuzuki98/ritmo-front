@@ -129,7 +129,6 @@ android {
         }
         release {
             signingConfig signingConfigs.release
-            manifestPlaceholders = [usesCleartextTraffic: "true"]
             minifyEnabled enableProguardInReleaseBuilds
             proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
         }
