@@ -4,7 +4,7 @@ import { API_BASE_URL } from '../../constants/api'
 import { createApi } from '../api'
 import { getValidAccessToken } from '../authSession'
 
-const api = createApi({ baseUrl: () => API_BASE_URL })
+const api = createApi({ baseUrl: API_BASE_URL })
 
 const entrySchema = z.object({
     id: z.string(),

@@ -161,18 +161,6 @@ jobs:
                   test "$(apkanalyzer manifest version-name "$apk")" = "$APP_VERSION_NAME"
                   test "$(apkanalyzer manifest version-code "$apk")" = "$APP_VERSION_CODE"
                   test "$(apkanalyzer manifest application-id "$apk")" = com.ritmo_front
-                  apkanalyzer manifest print "$apk" > "$RUNNER_TEMP/ritmo-manifest.xml"
-                  python3 - "$RUNNER_TEMP/ritmo-manifest.xml" <<'PY'
-                  import sys
-                  import xml.etree.ElementTree as ET
-
-                  app = ET.parse(sys.argv[1]).getroot().find("application")
-                  android = "{http://schemas.android.com/apk/res/android}"
-                  if app is None or app.get(android + "usesCleartextTraffic") != "true":
-                      sys.exit("Release APK must permit HTTP traffic.")
-                  if app.get(android + "networkSecurityConfig") is not None:
-                      sys.exit("Review network security config before allowing HTTP traffic.")
-                  PY
                   keytool -exportcert -keystore "$RUNNER_TEMP/ritmo-release.jks" \
                     -storepass:env ANDROID_KEYSTORE_PASSWORD -alias "$ANDROID_KEY_ALIAS" \
                     -file "$RUNNER_TEMP/ritmo-release.der"

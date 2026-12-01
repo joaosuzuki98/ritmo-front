@@ -176,7 +176,7 @@ export type AiHabitProposal = NonNullable<
 export type AiAgentRequest = z.infer<typeof aiAgentRequestSchema>
 export type AiAgentResponse = z.infer<typeof aiAgentResponseSchema>
 
-const aiApi = createApi({ baseUrl: () => API_BASE_URL })
+const aiApi = createApi({ baseUrl: API_BASE_URL })
 
 export const aiEndpoints = {
     streamChat: async (

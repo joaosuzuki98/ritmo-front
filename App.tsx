@@ -14,7 +14,6 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 
 import { RootNavigator } from './src/navigation/RootNavigator'
 import { useLanguageStore } from './src/localization/useLanguageStore'
-import { hydrateBackendIp } from './src/constants/api'
 
 const queryClient = new QueryClient()
 const App = () => {
@@ -23,10 +22,7 @@ const App = () => {
     const hydrateLanguage = useLanguageStore(state => state.hydrateLanguage)
 
     useEffect(() => {
-        Promise.all([
-            hydrateLanguage(),
-            hydrateBackendIp().catch(() => undefined),
-        ]).finally(() => setIsLanguageLoaded(true))
+        hydrateLanguage().finally(() => setIsLanguageLoaded(true))
     }, [hydrateLanguage])
 
     if (!isLanguageLoaded) return null

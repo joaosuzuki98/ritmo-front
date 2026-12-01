@@ -1,22 +1,14 @@
 import axios from 'axios'
 
 export type ApiOptions = {
-    baseUrl: string | (() => string)
+    baseUrl: string
 }
 
-export const createApi = ({ baseUrl }: ApiOptions) => {
-    const api = axios.create({
-        baseURL: typeof baseUrl === 'string' ? baseUrl : undefined,
+export const createApi = ({ baseUrl }: ApiOptions) =>
+    axios.create({
+        baseURL: baseUrl,
         headers: {
             Accept: 'application/json',
             'Content-Type': 'application/json',
         },
     })
-    if (typeof baseUrl === 'function') {
-        api.interceptors.request.use(config => {
-            config.baseURL = baseUrl()
-            return config
-        })
-    }
-    return api
-}
