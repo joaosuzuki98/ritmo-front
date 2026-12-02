@@ -4,7 +4,7 @@ import { API_BASE_URL } from '../../constants/api'
 import { createApi } from '../api'
 import { getValidAccessToken } from '../authSession'
 
-const profileApi = createApi({ baseUrl: () => API_BASE_URL })
+const profileApi = createApi({ baseUrl: API_BASE_URL })
 const handleResponseSchema = z.object({ handle: z.string() })
 const availabilitySchema = handleResponseSchema.extend({
     available: z.boolean(),
