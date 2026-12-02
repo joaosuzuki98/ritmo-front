@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.1.2](https://github.com/joaosuzuki98/ritmo-front/compare/v3.1.1...v3.1.2) (2026-12-02)
+
+
+### Reverts
+
+* remove temporary backend configuration ([d3dca21](https://github.com/joaosuzuki98/ritmo-front/commit/d3dca2187d5cc9469b5a7eace58e0855994fbe58))
+* Remove temporary backend IP configuration ([b4d5bd1](https://github.com/joaosuzuki98/ritmo-front/commit/b4d5bd160350ae50c83cb6177612301eac46cba1))
+
 ## [3.1.1](https://github.com/joaosuzuki98/ritmo-front/compare/v3.1.0...v3.1.1) (2026-11-30)
 
 
